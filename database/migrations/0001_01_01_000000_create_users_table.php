@@ -14,9 +14,16 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
+            // Se entra con correo o con cédula: uno de los dos basta. Vacíos
+            // se guardan como null, no como texto vacío, por el índice único.
+            $table->string('email')->nullable()->unique();
+            $table->string('documento_identidad', 20)->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // Toda contraseña que pone otra persona es temporal.
+            $table->boolean('debe_cambiar_contrasena')->default(false);
+            $table->boolean('activo')->default(true)->index();
+            $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

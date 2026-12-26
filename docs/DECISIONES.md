@@ -50,6 +50,15 @@ Documentos de partida:
 Quien ejecuta una calibración nunca puede aprobarla, aunque tenga los dos
 roles (RF-09).
 
+- La matriz de permisos vive en `App\Enums\Permiso::matriz()` y la siembra
+  `RolesPermissionsSeeder` (idempotente, se corre en cada despliegue).
+- Recepción puede crear y editar cuentas, pero solo con el rol Cliente (lo
+  impone la jerarquía de usuarios del paso 4).
+- Sin app móvil no hay tokens: desactivar una cuenta cierra sus sesiones.
+- El primer superadministrador se crea con `php artisan usuarios:superadmin`.
+- El cargo de la persona (catálogo «Cargos» del SGD) no aplica en el
+  laboratorio y se omite.
+
 ## Acceso
 
 - Personal del laboratorio: Microsoft 365, solo cuentas del dominio de
