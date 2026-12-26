@@ -29,3 +29,11 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /.playwright-mcp
+
+# Archivos vacíos que deja un hook al pasar comandos por cmd ("->" como redirección).
+/*(*
+/*)*
+/*'*
+/[[]*
+/value
+/tipo_documento
