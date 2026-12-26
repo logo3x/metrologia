@@ -56,6 +56,12 @@ roles (RF-09).
   impone la jerarquía de usuarios del paso 4).
 - Sin app móvil no hay tokens: desactivar una cuenta cierra sus sesiones.
 - El primer superadministrador se crea con `php artisan usuarios:superadmin`.
+- El rol Cliente no se combina con roles del laboratorio; una cuenta con rol
+  Cliente siempre tiene su cliente y una del laboratorio nunca lo tiene.
+- Si una cuenta gana un rol o cambia de cliente sin que le pongan contraseña
+  nueva, la anterior se anula (un jefe anterior pudo conocerla).
+- Abrir por URL una cuenta fuera del alcance responde 404 (no revela que
+  existe); las políticas además la niegan.
 - El cargo de la persona (catálogo «Cargos» del SGD) no aplica en el
   laboratorio y se omite.
 
