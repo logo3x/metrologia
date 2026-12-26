@@ -1,0 +1,10 @@
+/*
+ * Tema del panel. La fuente se sirve desde el propio servidor (Vite la
+ * empaqueta en public/build): en sitios con mala red, depender de Google o
+ * Bunny Fonts dejaba el panel en blanco hasta que la fuente cargaba.
+ */
+@import '@fontsource-variable/inter';
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
