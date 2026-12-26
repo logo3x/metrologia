@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
     'name',
     'email',
     'documento_identidad',
+    'cliente_id',
     'password',
     'activo',
     'debe_cambiar_contrasena',
@@ -115,6 +117,22 @@ class User extends Authenticatable implements FilamentUser
             // Despliegue sin sembrar los permisos: se niega en vez de romper.
             return false;
         }
+    }
+
+    /** Solo las cuentas del portal tienen cliente. */
+    public function cliente(): BelongsTo
+    {
+        return $this->belongsTo(Cliente::class);
+    }
+
+    /**
+     * La pregunta de alcance de todo el sistema: el personal del laboratorio
+     * ve los datos de todos los clientes; una cuenta del portal, solo los
+     * de su cliente.
+     */
+    public function veTodoElLaboratorio(): bool
+    {
+        return $this->hasAnyRole(array_map(fn (RolSistema $r) => $r->value, RolSistema::personalDelLaboratorio()));
     }
 
     /** Administra la plataforma y ve todo el laboratorio. */
