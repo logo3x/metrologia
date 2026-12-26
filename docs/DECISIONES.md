@@ -1,0 +1,124 @@
+# Decisiones del proyecto LIMS Metrología
+
+Laboratorio de metrología de Confipetrol en Barrancabermeja. Mide para los
+contratos y campos de la empresa, para contratos propios con clientes y para
+otras empresas del sector. Marca: Protexa + Confipetrol.
+
+Documentos de partida:
+
+- Propuesta técnica y alcance funcional (RF-01 a RF-12, RNF-01 a RNF-05).
+- Propuesta técnica de plataforma base y menú Administración (SGD DICACOCU).
+
+## Stack
+
+- PHP 8.5, Laravel 13, Filament 5, Livewire 4, Tailwind 4, Pest 4.
+- MySQL 8 en producción y desarrollo (WAMP); SQLite en memoria para pruebas.
+- spatie/laravel-permission, spatie/laravel-activitylog, spatie/laravel-backup.
+- laravel/socialite + Microsoft Azure.
+- barryvdh/laravel-dompdf para certificados y etiquetas (no depende de Chrome
+  en el servidor Windows).
+- Producción: Windows Server + IIS. La cola la atiende el Programador de
+  tareas con `schedule:run` cada minuto (sin worker permanente).
+- Correo: Microsoft Graph (transporte propio), como el SGD.
+
+## Modelo de alcance (adaptación de contratos/campos del SGD)
+
+- **Cliente**: puede ser interno (Confipetrol), una empresa (NIT) o una persona
+  natural (cédula). Varios contactos por cliente: solicitante, calidad y
+  facturación.
+- **Contrato**: pertenece a un cliente. Cubre los contratos de Confipetrol y
+  los contratos propios con clientes.
+- **Campo**: pertenece a un contrato. Es la ubicación física (planta, campo).
+- **Instrumento**: pertenece a un cliente y, si aplica, a un contrato y un
+  campo. Es un registro maestro que se reutiliza en cada OT, para tener la
+  historia de calibraciones y la flota B2B.
+- El personal del laboratorio no tiene alcance por contrato: ve todo según su
+  rol.
+- Los usuarios del cliente B2B solo ven lo de su cliente.
+
+## Roles
+
+| Rol | Uso |
+|---|---|
+| `super_admin` | Todo |
+| `admin` | Administración del laboratorio; no toca cuentas super_admin |
+| `recepcion` | Clientes, instrumentos, recepción y OT |
+| `metrologo` | Ejecuta calibraciones y registra resultados |
+| `director_tecnico` | Revisa y aprueba; firma certificados |
+| `cliente` | Portal B2B (`/portal`), solo su cliente |
+
+Quien ejecuta una calibración nunca puede aprobarla, aunque tenga los dos
+roles (RF-09).
+
+## Acceso
+
+- Personal del laboratorio: Microsoft 365, solo cuentas del dominio de
+  Confipetrol (`AZURE_DOMINIO_PERMITIDO`).
+- Usuarios externos: correo (o documento) y contraseña. Solo el personal del
+  laboratorio crea esas cuentas; no hay registro público.
+- Dos paneles Filament: `/admin` (laboratorio) y `/portal` (clientes B2B).
+
+## Móvil y campo
+
+- No hay app nativa ni tokens Sanctum. El modo campo es una PWA con
+  IndexedDB que sincroniza contra rutas web autenticadas por sesión.
+- Por eso se omiten las pantallas «Dispositivos móviles» y «Actividad de la
+  app» del SGD.
+
+## Notificaciones
+
+- Solo correo. **WhatsApp queda fuera del alcance.**
+
+## Flujo operativo
+
+- Una OT agrupa uno o varios instrumentos de una misma entrega.
+- El código de rastreo (`MET-AAAA-NNNNN`) es por OT. Cada instrumento tiene su
+  propio estado dentro de la OT.
+- Cotización y facturación: solo el estado y el documento adjunto; el sistema
+  no genera cotizaciones ni facturas.
+- Próxima calibración: opcional por instrumento, con intervalo configurable
+  (ISO/IEC 17025 no deja al laboratorio recomendarla si el cliente no la pide).
+
+## Certificados y firma
+
+- Firma electrónica: aprobación del director técnico autenticado, imagen de
+  su firma, registro inalterable en la auditoría, hash SHA-256 del PDF y
+  verificación pública por QR o código. Esto encaja en la firma electrónica de
+  la Ley 527 de 1999 y el Decreto 2364 de 2012.
+- La firma digital certificada (PAdES con certificado de una entidad de
+  certificación acreditada por ONAC) se deja preparada para añadirla después
+  sin cambiar el flujo. Ver pendientes.
+- Un certificado aprobado no se edita: para corregirlo se anula y se emite una
+  versión nueva que referencia a la anterior.
+- Por ahora la plantilla es de demostración, con todos los elementos de
+  seguridad.
+
+## Etiquetas
+
+- Tres tamaños como mínimo: pequeña 40×20 mm, mediana 50×25 mm y grande
+  70×40 mm (configurables).
+- Se generan como PDF del tamaño exacto, para imprimir en Zebra o Brother
+  desde el navegador.
+- Cada etiqueta lleva QR, URL corta, código de verificación (`VER-XXXXX`),
+  fecha de calibración, próxima fecha (si aplica) y número de certificado.
+
+## Orden de construcción
+
+1. Plataforma base: pasos 1 a 8 del §11 de la propuesta de Administración,
+   con sus pruebas Pest.
+2. Fase 1: clientes, instrumentos, recepción, acta fotográfica y OT.
+3. Fase 2: portal de seguimiento, patrones y hojas de medición, revisión.
+4. Fase 3: certificados, etiquetas, verificación pública y alertas 30/15 días.
+5. Fase 4: portal B2B con flota y ZIP, modo campo offline y despliegue.
+
+## Pendientes (los entrega el usuario)
+
+- [ ] Magnitudes que calibra el laboratorio.
+- [ ] Hojas de cálculo por magnitud y cómo se calculan los resultados (error,
+      repetibilidad, incertidumbre).
+- [ ] Plantilla real del certificado y número de acreditación ONAC, si existe.
+- [ ] Confirmar si basta la firma electrónica o se requiere firma digital
+      certificada (consultar con calidad o con el organismo acreditador).
+- [ ] Dominio No-IP `*.sytes.net` para la URL corta y `APP_URL`.
+- [ ] Credenciales de Azure (inicio de sesión) y de Microsoft Graph (correo).
+- [ ] Dominio de correo exacto de Confipetrol para `AZURE_DOMINIO_PERMITIDO`.
