@@ -69,7 +69,7 @@ class CalibracionInfolist
                     ]),
                 Section::make('Hoja de cálculo')
                     ->description(fn (Calibracion $record) => $record->tipo_hoja?->getLabel())
-                    ->columns(6)
+                    ->columns(['default' => 2, 'md' => 3, 'xl' => 6])
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('unidad')->label('Unidad')->placeholder('—'),
