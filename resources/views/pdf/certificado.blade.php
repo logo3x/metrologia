@@ -16,11 +16,11 @@
         @page { margin: 12mm 14mm 17mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 8.2pt; color: #1e293b; line-height: 1.25; }
         table { width: 100%; border-collapse: collapse; }
-        h2 { font-size: 8.4pt; color: #fff; background: #0057A8; margin: 6px 0 0; padding: 2px 5px; text-transform: uppercase; letter-spacing: .4px; }
+        h2 { font-size: 8.4pt; color: #fff; background: #0B4A8B; margin: 6px 0 0; padding: 2px 5px; text-transform: uppercase; letter-spacing: .4px; }
         .encabezado td { vertical-align: middle; }
-        .titulo { font-size: 13.5pt; font-weight: bold; color: #0057A8; letter-spacing: .5px; }
+        .titulo { font-size: 13.5pt; font-weight: bold; color: #0B4A8B; letter-spacing: .5px; }
         .numero { font-size: 12pt; font-weight: bold; letter-spacing: 1px; margin-top: 2px; }
-        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 1.5px solid #F78A1E; border-bottom: 0.5px solid #cbd5e1; padding: 2px 0; margin-top: 4px; }
+        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 1.5px solid #F08A1F; border-bottom: 0.5px solid #cbd5e1; padding: 2px 0; margin-top: 4px; }
         .onac { border: 1.2px solid #0f172a; text-align: center; padding: 3px; font-size: 6.6pt; line-height: 1.2; }
         .onac strong { font-size: 9pt; letter-spacing: 1px; }
         .datos td { padding: 2px 4px; border: 0.5px solid #cbd5e1; vertical-align: top; }
@@ -39,8 +39,8 @@
         .cierre .firma { width: 29%; text-align: center; padding: 0 8px; font-size: 7.2pt; vertical-align: top; }
         .cierre .espacio { height: 30px; vertical-align: bottom; }
         .cierre .linea { padding-top: 2px; border-top: 0.7px solid #1e293b; }
-        .cierre .verificacion { width: 42%; border: 1px solid #0057A8; padding: 4px 6px; font-size: 7.4pt; vertical-align: middle; }
-        .codigo { font-size: 11.5pt; font-weight: bold; letter-spacing: 2px; color: #0057A8; }
+        .cierre .verificacion { width: 42%; border: 1px solid #0B4A8B; padding: 4px 6px; font-size: 7.4pt; vertical-align: middle; }
+        .codigo { font-size: 11.5pt; font-weight: bold; letter-spacing: 2px; color: #0B4A8B; }
         .notas { font-size: 6.6pt; color: #475569; margin: 5px 0 0; padding-left: 11px; }
         .notas li { margin-bottom: 0; }
         .aviso { color: #b91c1c; font-weight: bold; text-align: center; font-size: 8.6pt; margin: 5px 0 0; }

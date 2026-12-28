@@ -6,13 +6,13 @@
     <style>
         @page { margin: 18mm 15mm 20mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 9pt; color: #1e293b; }
-        h1 { font-size: 14pt; color: #0057A8; margin: 0; }
-        h2 { font-size: 10.5pt; color: #0057A8; margin: 14px 0 6px; border-bottom: 1.5px solid #F78A1E; padding-bottom: 2px; }
+        h1 { font-size: 14pt; color: #0B4A8B; margin: 0; }
+        h2 { font-size: 10.5pt; color: #0B4A8B; margin: 14px 0 6px; border-bottom: 1.5px solid #F08A1F; padding-bottom: 2px; }
         table { width: 100%; border-collapse: collapse; }
         .encabezado td { vertical-align: middle; }
         .datos td { padding: 3px 4px; border: 0.5px solid #cbd5e1; }
         .datos .etiqueta { background: #f1f5f9; width: 22%; font-weight: bold; }
-        .lista th { background: #0057A8; color: #fff; text-align: left; padding: 4px; font-size: 8.5pt; }
+        .lista th { background: #0B4A8B; color: #fff; text-align: left; padding: 4px; font-size: 8.5pt; }
         .lista td { padding: 3px 4px; border-bottom: 0.5px solid #e2e8f0; }
         .novedad { color: #b91c1c; font-weight: bold; }
         .bien { color: #15803d; }

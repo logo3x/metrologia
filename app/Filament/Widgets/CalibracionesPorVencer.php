@@ -43,7 +43,7 @@ class CalibracionesPorVencer extends TableWidget
             ->emptyStateIcon('heroicon-o-check-badge')
             ->columns([
                 TextColumn::make('instrumento.descripcion')->label('Equipo')
-                    ->description(fn (Certificado $record) => $record->instrumento?->nombreCompleto()),
+                    ->description(fn (Certificado $record) => $record->instrumento?->identificacion()),
                 TextColumn::make('cliente.nombre')->label('Cliente')->wrap(),
                 TextColumn::make('numero')->label('Certificado')->fontFamily('mono'),
                 TextColumn::make('vigente_hasta')->label('Próxima calibración')->date('d/m/Y')->sortable()

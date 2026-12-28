@@ -2,7 +2,8 @@
 
 Laboratorio de metrología de Confipetrol en Barrancabermeja. Mide para los
 contratos y campos de la empresa, para contratos propios con clientes y para
-otras empresas del sector. Marca: Protexa + Confipetrol.
+otras empresas del sector. Marca del sistema: MetroLab Confipetrol (fase 5);
+los documentos oficiales llevan la del laboratorio: Protexa + Confipetrol.
 
 Documentos de partida:
 
@@ -278,6 +279,54 @@ roles (RF-09).
 - Despliegue en IIS: `public/web.config` y `docs/DESPLIEGUE.md`. HTTPS es
   obligatorio para el modo campo.
 
+### Fase 5: identidad visual MetroLab Confipetrol
+
+Se aplicó el manual de identidad y el kit entregados por el usuario. Solo se
+tomó lo que encaja con lo construido.
+
+- **Marca del sistema:** MetroLab Confipetrol, con el eslogan «Mide · Calibra ·
+  Confía». Se usa en los dos paneles, los inicios de sesión, las páginas
+  públicas de seguimiento y verificación, el modo campo, el favicon y el
+  nombre de la aplicación (`APP_NAME`).
+- **Documentos oficiales:** el certificado, el acta y las etiquetas conservan
+  la identidad del laboratorio emisor (Protexa + Confipetrol y `LAB_NOMBRE`).
+  Solo se ajustaron sus colores a la paleta del manual.
+- **Logotipos:** van en `public/images/metrolab/` y se redibujaron en SVG a
+  partir del concepto del kit, con estas correcciones:
+  - trazos del emblema limpios;
+  - lienzo ajustado;
+  - versión negativa para el modo oscuro;
+  - versión compacta sin eslogan para la barra del panel, porque a esa altura
+    no se leería;
+  - versión completa para el inicio de sesión.
+
+  El arte final vectorial que entregue diseño reemplaza esos archivos con los
+  mismos nombres.
+- **Paleta:**
+  - azul corporativo #0B4A8B (primario);
+  - naranja #F08A1F (solo acentos);
+  - azul tecnológico #4F8DFF (informativo);
+  - estados: esmeralda #059669 (conforme o vigente), ámbar #D97706
+    (atención) y rojo #DC2626 (no conforme o vencido);
+  - grises slate.
+
+  Las escalas del azul, el naranja y el informativo están hechas a mano.
+- **Tipografía:** se mantiene Inter, servida desde el propio servidor. Poppins
+  para títulos requiere agregar una dependencia (`@fontsource/poppins`), y
+  queda pendiente de aprobación. El manual admite una alternativa del sistema.
+- **Inicio del panel:** se agregaron dos cuadros.
+  - Indicadores: órdenes en proceso, calibraciones en revisión técnica y
+    equipos con calibración vigente, por vencer y vencida. Cada cifra sale de
+    la consulta del listado al que enlaza y solo se ve si la persona puede
+    abrirlo.
+  - Certificados recientes.
+- **No se incluyó:**
+  - El módulo de mantenimiento y los estados «En mantenimiento» y «Fuera de
+    servicio». Los equipos son de los clientes, no del laboratorio.
+  - El reagrupamiento del menú. El actual ya sigue el flujo del laboratorio:
+    Recepción → Laboratorio → Certificación.
+  - Las clases CSS propias del kit, porque se usan los colores del tema.
+
 ## Copias, correo y tareas programadas
 
 - Copias con spatie/laravel-backup en el disco `local`
@@ -308,6 +357,7 @@ roles (RF-09).
 3. Fase 2: portal de seguimiento, patrones y hojas de medición, revisión.
 4. Fase 3: certificados, etiquetas, verificación pública y alertas 30/15 días.
 5. Fase 4: portal B2B con flota y ZIP, modo campo offline y despliegue.
+6. Fase 5: identidad visual MetroLab Confipetrol e indicadores del inicio.
 
 ## Pendientes (los entrega el usuario)
 
@@ -323,5 +373,7 @@ roles (RF-09).
       certificada (consultar con calidad o con el organismo acreditador).
 - [ ] Dominio No-IP `*.sytes.net` para `APP_URL` y `LAB_URL_CORTA` (la URL
       corta ya es propia), con certificado TLS.
+- [ ] Arte final vectorial de MetroLab (reemplaza los SVG de
+      `public/images/metrolab/`) y aprobación de la fuente Poppins.
 - [ ] Credenciales de Azure (inicio de sesión) y de Microsoft Graph (correo).
 - [ ] Dominio de correo exacto de Confipetrol para `AZURE_DOMINIO_PERMITIDO`.

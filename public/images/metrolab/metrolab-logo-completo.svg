@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 250" role="img" aria-label="MetroLab Confipetrol · Mide, calibra, confía">
+  <title>MetroLab Confipetrol · Mide, calibra, confía</title>
+  <g transform="translate(0 4)"><path d="M49.29 190.71 A100 100 0 0 1 114.77 20.14" fill="none" stroke="#0B4A8B" stroke-width="22"/><path d="M125.23 20.14 A100 100 0 0 1 190.71 190.71" fill="none" stroke="#F08A1F" stroke-width="22"/><g stroke="#0B4A8B" stroke-width="6" stroke-linecap="round"><line x1="54.32" y1="102.4" x2="42.73" y2="99.3"/><line x1="67.91" y1="76.29" x2="58.72" y2="68.58"/><line x1="91.26" y1="58.37" x2="86.19" y2="47.5"/><line x1="120" y1="52" x2="120" y2="40"/><line x1="148.74" y1="58.37" x2="153.81" y2="47.5"/></g><rect x="72" y="140" width="26" height="46" rx="6" fill="#0B4A8B"/><rect x="107" y="116" width="26" height="70" rx="6" fill="#0B4A8B"/><rect x="142" y="90" width="26" height="96" rx="6" fill="#F08A1F"/><path d="M30 205 Q120 178 214 196" fill="none" stroke="#0B4A8B" stroke-width="9" stroke-linecap="round"/></g>
+  <rect x="244" y="34" width="5" height="170" rx="2.5" fill="#F08A1F"/>
+  <g font-family="Poppins, 'Segoe UI', Roboto, Arial, sans-serif">
+    <text x="266" y="118" font-size="96" font-weight="800" textLength="440" lengthAdjust="spacingAndGlyphs" letter-spacing="-2"><tspan fill="#0B4A8B">Metro</tspan><tspan fill="#F08A1F">Lab</tspan></text>
+    <text x="268" y="176" font-size="36" font-weight="700" textLength="436" lengthAdjust="spacing" fill="#0B4A8B">CONFIPETROL</text>
+    <text x="266" y="226" font-size="25" font-weight="500" textLength="440" lengthAdjust="spacing" fill="#475569">Mide · Calibra · Confía</text>
+  </g>
+</svg>

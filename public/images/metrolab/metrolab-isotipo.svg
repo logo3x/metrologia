@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="MetroLab">
+  <title>MetroLab</title>
+  <rect width="256" height="256" rx="40" fill="#FFFFFF"/>
+  <g transform="translate(13 14)"><path d="M49.29 190.71 A100 100 0 0 1 114.77 20.14" fill="none" stroke="#0B4A8B" stroke-width="22"/><path d="M125.23 20.14 A100 100 0 0 1 190.71 190.71" fill="none" stroke="#F08A1F" stroke-width="22"/><g stroke="#0B4A8B" stroke-width="6" stroke-linecap="round"><line x1="54.32" y1="102.4" x2="42.73" y2="99.3"/><line x1="67.91" y1="76.29" x2="58.72" y2="68.58"/><line x1="91.26" y1="58.37" x2="86.19" y2="47.5"/><line x1="120" y1="52" x2="120" y2="40"/><line x1="148.74" y1="58.37" x2="153.81" y2="47.5"/></g><rect x="72" y="140" width="26" height="46" rx="6" fill="#0B4A8B"/><rect x="107" y="116" width="26" height="70" rx="6" fill="#0B4A8B"/><rect x="142" y="90" width="26" height="96" rx="6" fill="#F08A1F"/><path d="M30 205 Q120 178 214 196" fill="none" stroke="#0B4A8B" stroke-width="9" stroke-linecap="round"/></g>
+</svg>

@@ -37,38 +37,82 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 class AdminPanelProvider extends PanelProvider
 {
     /**
-     * Azul Confipetrol (#0057A8 en el 600). Escala hecha a mano y convertida a
-     * OKLCH: `Color::hex()` genera su propia escala y deja el 600 demasiado
-     * claro para llevar texto blanco encima.
+     * Azul corporativo MetroLab (#0B4A8B en el 600, manual de identidad).
+     * Escala hecha a mano y convertida a OKLCH: `Color::hex()` genera su
+     * propia escala y deja el 600 demasiado claro para llevar texto blanco.
      */
     public const AZUL = [
-        50 => '#EDF5FC',
-        100 => '#D6E8F8',
-        200 => '#AFD1F1',
-        300 => '#7BB2E6',
-        400 => '#3F8BD6',
-        500 => '#0D6CC4',
-        600 => '#0057A8',
-        700 => '#004A8F',
-        800 => '#003D75',
-        900 => '#00335F',
-        950 => '#00203D',
+        50 => '#EEF4FB',
+        100 => '#D9E6F5',
+        200 => '#B3CCEA',
+        300 => '#82AADB',
+        400 => '#4D84C6',
+        500 => '#2366AE',
+        600 => '#0B4A8B',
+        700 => '#093F77',
+        800 => '#083463',
+        900 => '#072B52',
+        950 => '#041B36',
     ];
 
-    /** Naranja Confipetrol (#F78A1E en el 500), para acentos. */
+    /** Naranja MetroLab (#F08A1F en el 500): solo acentos, nunca como único aviso. */
     public const NARANJA = [
-        50 => '#FEF5EC',
-        100 => '#FDE6D0',
-        200 => '#FBCDA0',
-        300 => '#FAB26B',
-        400 => '#F89C42',
-        500 => '#F78A1E',
-        600 => '#D86F09',
-        700 => '#B35A08',
-        800 => '#8F480C',
-        900 => '#753C0E',
-        950 => '#421F05',
+        50 => '#FEF4EA',
+        100 => '#FDE5CC',
+        200 => '#FACB99',
+        300 => '#F6AE62',
+        400 => '#F39A3B',
+        500 => '#F08A1F',
+        600 => '#D2700C',
+        700 => '#AD5A0B',
+        800 => '#8B480E',
+        900 => '#723C0F',
+        950 => '#401F05',
     ];
+
+    /** Azul tecnológico (#4F8DFF en el 400): datos informativos. */
+    public const AZUL_INFORMATIVO = [
+        50 => '#EFF5FF',
+        100 => '#DCE8FF',
+        200 => '#BCD3FF',
+        300 => '#8FB5FF',
+        400 => '#4F8DFF',
+        500 => '#2F6FEF',
+        600 => '#1F58D6',
+        700 => '#1A47AD',
+        800 => '#1B3D8A',
+        900 => '#1C366F',
+        950 => '#142244',
+    ];
+
+    /**
+     * En el inicio de sesión va el logotipo completo, con eslogan; en la barra
+     * del panel, el compacto (el eslogan no se leería a ese tamaño).
+     */
+    public static function esPantallaDeAcceso(): bool
+    {
+        return request()->routeIs('filament.*.auth.*');
+    }
+
+    /**
+     * Paleta de los dos paneles. Los estados usan los colores semánticos del
+     * manual: conforme/vigente esmeralda (#059669), atención ámbar (#D97706)
+     * y no conforme/vencido rojo (#DC2626), siempre con texto o icono.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function colores(): array
+    {
+        return [
+            'primary' => self::oklch(self::AZUL),
+            'acento' => self::oklch(self::NARANJA),
+            'info' => self::oklch(self::AZUL_INFORMATIVO),
+            'success' => Color::Emerald,
+            'warning' => Color::Amber,
+            'danger' => Color::Red,
+            'gray' => Color::Slate,
+        ];
+    }
 
     public function panel(Panel $panel): Panel
     {
@@ -77,15 +121,11 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName('LIMS Metrología')
+            ->brandName('MetroLab Confipetrol')
             ->brandLogo(fn () => view('filament.marca'))
-            ->brandLogoHeight('2rem')
-            ->favicon(asset('images/favicon.png'))
-            ->colors([
-                'primary' => self::oklch(self::AZUL),
-                'acento' => self::oklch(self::NARANJA),
-                'gray' => Color::Slate,
-            ])
+            ->brandLogoHeight(fn (): string => self::esPantallaDeAcceso() ? '5.5rem' : '2.5rem')
+            ->favicon(asset('images/metrolab/favicon.svg'))
+            ->colors(self::colores())
             ->font('Inter Variable', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->spa(hasPrefetching: true)

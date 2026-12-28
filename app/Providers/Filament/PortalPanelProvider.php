@@ -15,7 +15,6 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -38,15 +37,11 @@ class PortalPanelProvider extends PanelProvider
             ->id('portal')
             ->path('portal')
             ->login(Login::class)
-            ->brandName('Portal de clientes · Metrología')
+            ->brandName('MetroLab Confipetrol · Portal de clientes')
             ->brandLogo(fn () => view('filament.marca'))
-            ->brandLogoHeight('2rem')
-            ->favicon(asset('images/favicon.png'))
-            ->colors([
-                'primary' => array_map(Color::convertToOklch(...), AdminPanelProvider::AZUL),
-                'acento' => array_map(Color::convertToOklch(...), AdminPanelProvider::NARANJA),
-                'gray' => Color::Slate,
-            ])
+            ->brandLogoHeight(fn (): string => AdminPanelProvider::esPantallaDeAcceso() ? '5.5rem' : '2.5rem')
+            ->favicon(asset('images/metrolab/favicon.svg'))
+            ->colors(AdminPanelProvider::colores())
             ->font('Inter Variable', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->spa(hasPrefetching: true)

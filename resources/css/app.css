@@ -11,8 +11,10 @@
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Marca: azul Confipetrol y naranja de acento. */
-    --color-marca: #0057a8;
-    --color-marca-oscuro: #003f7a;
-    --color-acento: #f78a1e;
+    /* Marca MetroLab (manual de identidad): azul corporativo y naranja de acento. */
+    --color-marca: #0b4a8b;
+    --color-marca-oscuro: #083463;
+    --color-acento: #f08a1f;
+    --color-informativo: #4f8dff;
+    --color-texto: #172b4d;
 }

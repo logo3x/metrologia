@@ -16,9 +16,9 @@ function panelNuevo(): Panel
 it('muestra la marca, el favicon y la fuente local', function () {
     $this->get('/admin/login')
         ->assertOk()
-        ->assertSee('images/logo-protexa.png', false)
-        ->assertSee('images/logo-confipetrol.png', false)
-        ->assertSee('images/favicon.png', false)
+        ->assertSee('images/metrolab/metrolab-logo-completo.svg', false)
+        ->assertSee('images/metrolab/metrolab-logo-completo-oscuro.svg', false)
+        ->assertSee('images/metrolab/favicon.svg', false)
         ->assertDontSee('fonts.googleapis.com', false)
         ->assertDontSee('fonts.bunny.net', false);
 });

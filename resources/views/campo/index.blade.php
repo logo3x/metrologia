@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0057A8">
-    <title>Modo campo · LIMS Metrología</title>
-    <link rel="icon" href="{{ asset('images/favicon.png') }}">
+    <meta name="theme-color" content="#0B4A8B">
+    <title>Modo campo · MetroLab Confipetrol</title>
+    <link rel="icon" href="{{ asset('images/metrolab/favicon.svg') }}" type="image/svg+xml">
     <link rel="manifest" href="{{ asset('campo.webmanifest') }}">
     @vite(['resources/css/app.css', 'resources/js/campo.js'])
 </head>
@@ -28,7 +28,7 @@
         <header class="sticky top-0 z-10 bg-marca text-white shadow">
             <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
                 <div>
-                    <p class="text-xs uppercase tracking-wide text-white/70">LIMS Metrología</p>
+                    <p class="text-xs uppercase tracking-wide text-white/70">MetroLab Confipetrol</p>
                     <h1 class="text-lg leading-tight font-bold">Modo campo</h1>
                 </div>
                 <span id="conexion" class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">…</span>
