@@ -42,11 +42,11 @@
                         <td class="px-3 py-2 text-xs text-gray-600 dark:text-gray-400">
                             @foreach ($nombres as $clave => $nombre)
                                 @if (($punto['contribuciones'][$clave] ?? null) !== null)
-                                    <span class="whitespace-nowrap">{{ $nombre }} {{ Numero::formato($punto['contribuciones'][$clave], 8) }}</span>@if (! $loop->last) · @endif
+                                    <div class="whitespace-nowrap">{{ $nombre }} {{ Numero::cifras($punto['contribuciones'][$clave]) }}</div>
                                 @endif
                             @endforeach
                             @isset($punto['incertidumbre_combinada'])
-                                <br><span class="font-medium">u combinada {{ Numero::formato($punto['incertidumbre_combinada'], 8) }}</span>
+                                <div class="whitespace-nowrap font-medium">u combinada {{ Numero::cifras($punto['incertidumbre_combinada']) }}</div>
                             @endisset
                         </td>
                         <td class="px-3 py-2 text-right font-mono whitespace-nowrap">

@@ -117,6 +117,26 @@ it('solo un revisor distinto al metrólogo ve aprobar y devolver', function () {
     expect($calibracion->fresh()->estado)->toBe(EstadoCalibracion::Aprobada);
 });
 
+it('la ficha muestra los parámetros de la hoja de cálculo', function () {
+    $servicio = app(Calibraciones::class);
+    $calibracion = $servicio->iniciar($this->item, $this->metrologo);
+    $servicio->guardar($calibracion, $this->metrologo, [
+        'fecha_calibracion' => today()->toDateString(),
+        'temperatura_ambiente' => '23,5',
+        'humedad_relativa' => 50,
+        'patrones' => [$this->patron->id],
+        'resolucion' => '0,25',
+        'incertidumbre_patron' => '0,075',
+        'emp' => '3,5',
+        'puntos' => [['referencia' => 1, 'lecturas' => [1]]],
+        'resultado' => null,
+    ]);
+
+    $this->actingAs($this->metrologo);
+    Livewire::test(ViewCalibracion::class, ['record' => $calibracion->getRouteKey()])
+        ->assertSee(['23,5', '0,25', '0,075', '3,5']);
+});
+
 it('descarga la hoja de cálculo solo para el personal del laboratorio', function () {
     $calibracion = Calibracion::factory()->create(['item_orden_id' => $this->item->id, 'hoja_calculo' => 'calibraciones/hoja.xlsx']);
     Storage::disk('local')->put('calibraciones/hoja.xlsx', UploadedFile::fake()->create('hoja.xlsx', 5)->getContent());

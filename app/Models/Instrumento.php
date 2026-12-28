@@ -79,8 +79,13 @@ class Instrumento extends Model
     /** «Manómetro · WIKA 232.50 · S/N 12345». */
     public function nombreCompleto(): string
     {
+        return collect([$this->descripcion, $this->identificacion() ?: null])->filter()->implode(' · ');
+    }
+
+    /** Marca, modelo, serie y TAG: para mostrar debajo de la descripción sin repetirla. */
+    public function identificacion(): string
+    {
         return collect([
-            $this->descripcion,
             trim($this->marca.' '.$this->modelo) ?: null,
             $this->numero_serie ? 'S/N '.$this->numero_serie : null,
             $this->tag ? 'TAG '.$this->tag : null,

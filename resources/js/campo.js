@@ -141,11 +141,25 @@ function capturasPendientes() {
     return estado.capturas.filter((c) => c.usuario_id === usuarioDeLaSesion && ['pendiente', 'conflicto', 'rechazada'].includes(c.estado))
 }
 
-async function sincronizar({ sobrescribir = null, reintento = false } = {}) {
+// Una sola sincronización a la vez: al volver la señal, el aviso «en línea»
+// y el botón pueden coincidir y enviarían la misma captura dos veces.
+let sincronizacionEnCurso = null
+
+function sincronizar(opciones = {}) {
+    sincronizacionEnCurso ??= enviarCapturas(opciones).finally(() => {
+        sincronizacionEnCurso = null
+    })
+
+    return sincronizacionEnCurso
+}
+
+async function enviarCapturas({ sobrescribir = null, reintento = false } = {}) {
     const envio = capturasPendientes().filter((c) => c.estado === 'pendiente' || c.uuid === sobrescribir)
 
     if (envio.length === 0) {
-        avisar('No hay capturas pendientes por enviar.')
+        avisar(capturasPendientes().length
+            ? 'Las capturas que quedan tienen observaciones: ábralas en la lista para corregirlas o decidir.'
+            : 'No hay capturas pendientes por enviar.')
         return
     }
 
@@ -165,7 +179,7 @@ async function sincronizar({ sobrescribir = null, reintento = false } = {}) {
 
     // Token vencido: se pide uno nuevo y se reintenta una vez.
     if (respuesta?.status === 419 && !reintento) {
-        if (await descargar({ silencioso: true })) return sincronizar({ sobrescribir, reintento: true })
+        if (await descargar({ silencioso: true })) return enviarCapturas({ sobrescribir, reintento: true })
         return pedirLogin()
     }
 
@@ -199,8 +213,10 @@ async function sincronizar({ sobrescribir = null, reintento = false } = {}) {
 
 async function guardarCaptura(item, datos) {
     const existente = estado.capturas.find((c) => c.item_id === item.id && c.usuario_id === usuarioDeLaSesion)
+    // Cada versión guardada lleva su propio UUID: si la anterior ya llegó al
+    // servidor, reusar el suyo haría que esta edición se tomara por repetida.
     const captura = {
-        uuid: existente?.uuid ?? nuevoUuid(),
+        uuid: nuevoUuid(),
         item_id: item.id,
         usuario_id: usuarioDeLaSesion,
         version: item.calibracion?.version ?? null,
@@ -210,6 +226,7 @@ async function guardarCaptura(item, datos) {
         mensaje: null,
     }
 
+    if (existente) await db.borrar('capturas', existente.uuid)
     await db.guardar('capturas', captura)
     await cargarLocal()
 }
@@ -278,11 +295,17 @@ function datosIniciales(item) {
         ...descargados,
         fecha_calibracion: descargados.fecha_calibracion ?? hoy(),
         unidad: descargados.unidad ?? item.magnitud.unidad,
+        resolucion: descargados.resolucion ?? primerNumero(item.instrumento.resolucion),
         k_patron: descargados.k_patron ?? 2,
         factor_cobertura: descargados.factor_cobertura ?? 2,
         patrones: descargados.patrones ?? [],
         puntos: descargados.puntos?.length ? descargados.puntos : [],
     }
+}
+
+/** «0,1 psi» → «0,1»: la resolución del instrumento como valor inicial. */
+function primerNumero(texto) {
+    return String(texto ?? '').match(/-?\d+(?:[.,]\d+)?/)?.[0] ?? null
 }
 
 function campo(nombre, etiqueta, valor, extra = '') {
@@ -337,7 +360,9 @@ function calcularPunto(div) {
 
 function pintarItem(item) {
     const datos = datosIniciales(item)
-    const patrones = [...estado.patrones].sort((a, b) => (b.magnitud_id === item.magnitud.id) - (a.magnitud_id === item.magnitud.id))
+    // Solo los patrones de la magnitud del instrumento (todos, si no hay ninguno de ella).
+    const deLaMagnitud = estado.patrones.filter((p) => p.magnitud_id === item.magnitud.id)
+    const patrones = deLaMagnitud.length ? deLaMagnitud : estado.patrones
     const vista = document.getElementById('vista')
 
     vista.innerHTML = `
@@ -441,7 +466,7 @@ function pintar() {
     const pendientes = capturasPendientes().length
     document.getElementById('btn-sincronizar').textContent = pendientes ? `Sincronizar (${pendientes})` : 'Sincronizar'
     document.getElementById('resumen-descarga').textContent = estado.generadoAt
-        ? `Trabajo descargado el ${new Date(estado.generadoAt).toLocaleString('es-CO')}.`
+        ? `Trabajo descargado el ${new Date(estado.generadoAt).toLocaleString('es-CO')}`
         : ''
 }
 
@@ -470,7 +495,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(url.sw, { scope: url.alcance }).then(async (registro) => {
         await navigator.serviceWorker.ready
         // Guarda la pantalla y sus archivos para abrirla sin conexión.
-        const recursos = [url.alcance, ...[...document.querySelectorAll('link[rel=stylesheet], script[src], link[rel=modulepreload]')].map((e) => e.href || e.src)]
+        const recursos = [url.alcance, ...[...document.querySelectorAll('link[rel=stylesheet], script[src], link[rel=modulepreload], link[rel=icon]')].map((e) => e.href || e.src)]
         ;(registro.active ?? navigator.serviceWorker.controller)?.postMessage({ tipo: 'guardar', recursos })
     }).catch(() => avisar('Este navegador no permite el modo sin conexión aquí (requiere HTTPS).', 'error'))
 }

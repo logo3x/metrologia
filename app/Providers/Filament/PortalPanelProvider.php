@@ -52,6 +52,8 @@ class PortalPanelProvider extends PanelProvider
             ->spa(hasPrefetching: true)
             ->spaUrlExceptions(['*/descargar*'])
             ->topNavigation()
+            // Cada listado tiene su propio buscador; el global solo ocupa espacio en la barra.
+            ->globalSearch(false)
             ->maxContentWidth('7xl')
             ->databaseNotifications(
                 condition: fn (): bool => ! (auth()->user()?->debe_cambiar_contrasena ?? false),

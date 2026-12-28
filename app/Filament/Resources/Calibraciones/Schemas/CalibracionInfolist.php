@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Calibraciones\Schemas;
 use App\Filament\Resources\Certificados\CertificadoResource;
 use App\Filament\Resources\OrdenesTrabajo\OrdenTrabajoResource;
 use App\Models\Calibracion;
+use App\Support\Numero;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
@@ -15,7 +16,7 @@ class CalibracionInfolist
 {
     public static function configure(Schema $schema): Schema
     {
-        $numero = fn (mixed $n) => $n === null ? '—' : rtrim(rtrim(number_format((float) $n, 6, ',', '.'), '0'), ',');
+        $numero = fn (mixed $state): string => Numero::formato($state);
 
         return $schema
             ->columns(3)
@@ -52,8 +53,8 @@ class CalibracionInfolist
                     ->schema([
                         TextEntry::make('fecha_calibracion')->label('Fecha')->date('d/m/Y'),
                         TextEntry::make('proxima_calibracion')->label('Próxima calibración')->date('d/m/Y')->placeholder('Sin fecha sugerida'),
-                        TextEntry::make('temperatura_ambiente')->label('Temperatura')->suffix(' °C')->placeholder('—'),
-                        TextEntry::make('humedad_relativa')->label('Humedad relativa')->suffix(' %')->placeholder('—'),
+                        TextEntry::make('temperatura_ambiente')->label('Temperatura')->formatStateUsing($numero)->suffix(' °C')->placeholder('—'),
+                        TextEntry::make('humedad_relativa')->label('Humedad relativa')->formatStateUsing($numero)->suffix(' %')->placeholder('—'),
                         TextEntry::make('procedimiento')->placeholder('—'),
                         RepeatableEntry::make('patrones')
                             ->label('Patrones usados')

@@ -116,28 +116,32 @@ class TrabajoDeCampo
             return $resultado(self::RECHAZADA, 'Su cuenta no puede registrar calibraciones.');
         }
 
-        $aplicada = SincronizacionCampo::query()->where('uuid', $uuid)->first();
-
-        if ($aplicada !== null) {
-            return $resultado(self::YA_APLICADA, 'Esta captura ya se había sincronizado.', $aplicada->calibracion);
-        }
-
-        $item = ItemOrden::query()->with(['calibracion', 'orden', 'instrumento'])->find((int) ($captura['item_id'] ?? 0));
-
-        if ($item === null) {
+        if (! ItemOrden::query()->whereKey((int) ($captura['item_id'] ?? 0))->exists()) {
             return $resultado(self::RECHAZADA, 'El instrumento ya no existe en el sistema.');
         }
 
-        $calibracion = $item->calibracion;
         $version = is_numeric($captura['version'] ?? null) ? (int) $captura['version'] : null;
         $sobrescribir = filter_var($captura['sobrescribir'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if ($calibracion !== null && ! $sobrescribir && $calibracion->updated_at?->getTimestamp() !== $version) {
-            return $resultado(self::CONFLICTO, 'La calibración cambió en el servidor después de descargarla. Revise y decida si sobrescribe con lo capturado.', $calibracion);
-        }
-
         try {
-            $calibracion = DB::transaction(function () use ($item, $calibracion, $metrologo, $captura, $uuid) {
+            // El instrumento queda bloqueado mientras se aplica: dos envíos de la
+            // misma captura (o de dos dispositivos) se atienden uno tras otro, y
+            // el segundo ve lo que dejó el primero. Ante un bloqueo mutuo de la
+            // base, se reintenta.
+            [$estado, $calibracion] = DB::transaction(function () use ($captura, $uuid, $metrologo, $version, $sobrescribir): array {
+                $item = ItemOrden::query()->lockForUpdate()->findOrFail((int) $captura['item_id']);
+                $aplicada = SincronizacionCampo::query()->where('uuid', $uuid)->first();
+
+                if ($aplicada !== null) {
+                    return [self::YA_APLICADA, $aplicada->calibracion];
+                }
+
+                $calibracion = $item->calibracion()->first();
+
+                if ($calibracion !== null && ! $sobrescribir && $calibracion->updated_at?->getTimestamp() !== $version) {
+                    return [self::CONFLICTO, $calibracion];
+                }
+
                 $calibracion ??= $this->calibraciones->iniciar($item, $metrologo);
                 $calibracion = $this->calibraciones->guardar($calibracion, $metrologo, [
                     ...$this->datos($captura['datos']),
@@ -154,14 +158,22 @@ class TrabajoDeCampo
                     'capturado_at' => $this->fecha($captura['capturado_at'] ?? null),
                 ]);
 
-                return $calibracion;
-            });
+                return [self::APLICADA, $calibracion];
+            }, attempts: 3);
         } catch (ValidationException $e) {
-            return $resultado(self::RECHAZADA, collect($e->errors())->flatten()->implode(' '), $calibracion);
+            return $resultado(self::RECHAZADA, collect($e->errors())->flatten()->implode(' '), $this->calibracionDe($captura));
         } catch (Throwable $e) {
             report($e);
 
-            return $resultado(self::RECHAZADA, 'No se pudo guardar. Intente de nuevo o regístrela en el panel.', $calibracion);
+            return $resultado(self::RECHAZADA, 'No se pudo guardar. Intente de nuevo o regístrela en el panel.', $this->calibracionDe($captura));
+        }
+
+        if ($estado === self::YA_APLICADA) {
+            return $resultado(self::YA_APLICADA, 'Esta captura ya se había sincronizado.', $calibracion);
+        }
+
+        if ($estado === self::CONFLICTO) {
+            return $resultado(self::CONFLICTO, 'La calibración cambió en el servidor después de descargarla. Revise y decida si sobrescribe con lo capturado.', $calibracion);
         }
 
         activity('calibraciones')->causedBy($metrologo)->performedOn($calibracion)->event('sincronizada-campo')
@@ -169,6 +181,12 @@ class TrabajoDeCampo
             ->log('Sincronizó una captura del modo campo');
 
         return $resultado(self::APLICADA, 'Sincronizada.', $calibracion->refresh());
+    }
+
+    /** @param  array<string, mixed>  $captura */
+    private function calibracionDe(array $captura): ?Calibracion
+    {
+        return Calibracion::query()->where('item_orden_id', (int) ($captura['item_id'] ?? 0))->first();
     }
 
     /** @return array<string, mixed> */
@@ -186,7 +204,7 @@ class TrabajoDeCampo
             'cliente' => $item->orden->cliente->nombre,
             'instrumento' => [
                 'descripcion' => $instrumento->descripcion,
-                'detalle' => $instrumento->nombreCompleto(),
+                'detalle' => $instrumento->identificacion(),
                 'rango' => $instrumento->rango,
                 'resolucion' => $instrumento->resolucion,
             ],

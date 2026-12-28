@@ -17,6 +17,27 @@ class Numero
         return $texto === '-0' ? '0' : $texto;
     }
 
+    /**
+     * Con cifras significativas, para valores intermedios como las
+     * incertidumbres estándar: 0,28867513 → «0,289»; 0,0000291 → «0,0000291».
+     */
+    public static function cifras(mixed $valor, int $significativas = 3): string
+    {
+        if (! is_numeric($valor)) {
+            return '—';
+        }
+
+        $numero = (float) $valor;
+
+        if ($numero == 0.0) {
+            return '0';
+        }
+
+        $decimales = max(0, $significativas - 1 - (int) floor(log10(abs($numero))));
+
+        return self::formato(round($numero, $decimales), min($decimales, 10));
+    }
+
     /** Con signo: «+0,02», «−0,01», «0». */
     public static function conSigno(mixed $valor, int $decimales = 6): string
     {

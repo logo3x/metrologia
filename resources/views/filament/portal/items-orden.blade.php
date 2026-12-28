@@ -11,7 +11,7 @@
         <div class="flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <p class="font-medium text-gray-950 dark:text-white">{{ $item->instrumento->descripcion }}</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ $item->instrumento->nombreCompleto() }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ $item->instrumento->identificacion() }}</p>
                 @foreach ($comentarios->get($item->getKey(), collect()) as $comentario)
                     <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">{{ $comentario->created_at->format('d/m/Y') }} · {{ $comentario->comentario }}</p>
                 @endforeach

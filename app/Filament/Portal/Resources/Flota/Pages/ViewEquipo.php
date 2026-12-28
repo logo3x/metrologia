@@ -16,6 +16,6 @@ class ViewEquipo extends ViewRecord
 
     public function getSubheading(): ?string
     {
-        return $this->getRecord()->nombreCompleto();
+        return $this->getRecord()->identificacion();
     }
 }
