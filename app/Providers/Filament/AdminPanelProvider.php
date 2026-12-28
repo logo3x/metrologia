@@ -5,6 +5,8 @@ namespace App\Providers\Filament;
 use App\Enums\GrupoMenu;
 use App\Filament\Pages\Auth\CambiarContrasena;
 use App\Filament\Pages\Auth\Login;
+use App\Http\Controllers\Ordenes\ActaRecepcionController;
+use App\Http\Controllers\Ordenes\DocumentoOrdenController;
 use App\Http\Middleware\AutenticaPanel;
 use App\Http\Middleware\RequiereCambioDeContrasena;
 use App\Support\Correo;
@@ -109,6 +111,9 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.login-microsoft'))
             ->authenticatedRoutes(function (): void {
                 Route::get('/cambiar-contrasena', CambiarContrasena::class)->name('cambiar-contrasena');
+                Route::get('/ordenes-trabajo/{orden}/acta/descargar', ActaRecepcionController::class)->name('ordenes.acta');
+                Route::get('/ordenes-trabajo/{orden}/{tipo}/descargar', DocumentoOrdenController::class)
+                    ->whereIn('tipo', array_keys(DocumentoOrdenController::TIPOS))->name('ordenes.documento');
             })
             ->userMenuItems([
                 Action::make('cambiar-contrasena')

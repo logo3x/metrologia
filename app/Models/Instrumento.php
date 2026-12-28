@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\RegistraActividad;
+use Database\Factories\InstrumentoFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable([
+    'cliente_id', 'contrato_id', 'campo_id', 'magnitud_id', 'descripcion', 'marca', 'modelo',
+    'numero_serie', 'tag', 'rango', 'resolucion', 'intervalo_calibracion_meses', 'observaciones', 'activo',
+])]
+class Instrumento extends Model
+{
+    /** @use HasFactory<InstrumentoFactory> */
+    use HasFactory, RegistraActividad, SoftDeletes;
+
+    protected static string $nombreDeLog = 'instrumentos';
+
+    protected function casts(): array
+    {
+        return [
+            'activo' => 'boolean',
+            'intervalo_calibracion_meses' => 'integer',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // Serie y TAG sin espacios sobrantes y en mayúsculas: «ab-12 » y
+        // «AB-12» son el mismo equipo. Vacío se guarda como null.
+        static::saving(function (Instrumento $instrumento): void {
+            foreach (['numero_serie', 'tag'] as $campo) {
+                $valor = mb_strtoupper(trim((string) $instrumento->{$campo}));
+                $instrumento->{$campo} = $valor === '' ? null : $valor;
+            }
+
+            // El campo debe ser del contrato elegido; sin contrato, no hay campo.
+            if ($instrumento->contrato_id === null) {
+                $instrumento->campo_id = null;
+            }
+        });
+    }
+
+    public function cliente(): BelongsTo
+    {
+        return $this->belongsTo(Cliente::class);
+    }
+
+    public function contrato(): BelongsTo
+    {
+        return $this->belongsTo(Contrato::class);
+    }
+
+    public function campo(): BelongsTo
+    {
+        return $this->belongsTo(Campo::class);
+    }
+
+    public function magnitud(): BelongsTo
+    {
+        return $this->belongsTo(Magnitud::class);
+    }
+
+    public function itemsOrden(): HasMany
+    {
+        return $this->hasMany(ItemOrden::class);
+    }
+
+    /** «Manómetro · WIKA 232.50 · S/N 12345». */
+    public function nombreCompleto(): string
+    {
+        return collect([
+            $this->descripcion,
+            trim($this->marca.' '.$this->modelo) ?: null,
+            $this->numero_serie ? 'S/N '.$this->numero_serie : null,
+            $this->tag ? 'TAG '.$this->tag : null,
+        ])->filter()->implode(' · ');
+    }
+
+    /** Ya pasó por el laboratorio: no se borra, se desactiva. */
+    public function estaEnUso(): bool
+    {
+        return $this->itemsOrden()->exists();
+    }
+
+    public function scopeDelAlcanceDe(Builder $consulta, ?User $user): Builder
+    {
+        if ($user?->veTodoElLaboratorio()) {
+            return $consulta;
+        }
+
+        return $consulta->where('cliente_id', $user?->cliente_id ?? 0);
+    }
+
+    public function esDelAlcanceDe(?User $user): bool
+    {
+        return (bool) $user?->veTodoElLaboratorio() || ($user?->cliente_id !== null && $user->cliente_id === $this->cliente_id);
+    }
+}

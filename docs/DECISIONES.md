@@ -94,6 +94,31 @@ roles (RF-09).
 - Próxima calibración: opcional por instrumento, con intervalo configurable
   (ISO/IEC 17025 no deja al laboratorio recomendarla si el cliente no la pide).
 
+### Fase 1: recepción y órdenes de trabajo
+
+- Las magnitudes y los puntos del checklist de recepción son catálogos que
+  administra el laboratorio (Laboratorio → Magnitudes / Puntos de
+  inspección). Se siembran unos de partida; los definitivos los confirma el
+  laboratorio.
+- Cada recepción guarda una copia del checklist con el nombre de cada punto:
+  cambiar o quitar un punto no altera las actas ya hechas.
+- El código `MET-AAAA-NNNNN` sale de un consecutivo por año con bloqueo de
+  fila. Si la recepción falla, el número no se gasta.
+- Al crear la OT se avisa por correo al contacto elegido o, si no tiene
+  correo, al correo del cliente.
+- Hacia adelante se pueden saltar pasos (p. ej. sin cotización para el
+  cliente interno), pero «Entregado» solo sale de «Listo para entrega».
+  Devolver un instrumento a un paso anterior exige un motivo. La OT va en el
+  estado de su instrumento más atrasado.
+- Por ahora los estados se cambian a mano. En la Fase 2 «En revisión» y
+  «Listo para entrega» quedarán atados a la calibración registrada y aprobada.
+- Las OT nunca se borran: se anulan con motivo. La recepción solo se corrige
+  mientras ningún instrumento ha avanzado, y el cliente de la OT no cambia.
+- La línea de tiempo no se edita ni se borra. Cada paso marca si lo verá el
+  cliente en el seguimiento público (Fase 2).
+- Las fotos se reducen a 1600 px en el navegador antes de subirse y se guardan
+  en el disco privado. En el acta PDF van reducidas a 640 px.
+
 ## Certificados y firma
 
 - Firma electrónica: aprobación del director técnico autenticado, imagen de

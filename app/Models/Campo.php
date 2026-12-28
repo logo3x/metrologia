@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['contrato_id', 'codigo', 'nombre', 'ubicacion', 'activo'])]
@@ -43,10 +44,16 @@ class Campo extends Model
         return $this->belongsTo(Contrato::class);
     }
 
-    /** Por ahora nada lo usa; con el módulo de instrumentos se sumará. */
+    public function instrumentos(): HasMany
+    {
+        return $this->hasMany(Instrumento::class);
+    }
+
+    /** Con instrumentos u órdenes no se borra: se desactiva. */
     public function estaEnUso(): bool
     {
-        return false;
+        return $this->instrumentos()->withTrashed()->exists()
+            || OrdenTrabajo::withTrashed()->where('campo_id', $this->getKey())->exists();
     }
 
     public function scopeDelAlcanceDe(Builder $consulta, ?User $user): Builder

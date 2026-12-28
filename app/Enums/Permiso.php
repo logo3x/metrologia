@@ -24,6 +24,15 @@ enum Permiso: string
     case VerClientes = 'ver clientes';
     case GestionarClientes = 'gestionar clientes';
 
+    case VerInstrumentos = 'ver instrumentos';
+    case GestionarInstrumentos = 'gestionar instrumentos';
+    case GestionarCatalogosLaboratorio = 'gestionar catalogos laboratorio';
+
+    case VerOrdenes = 'ver ordenes';
+    case RecibirOrdenes = 'recibir ordenes';
+    case CambiarEstadoOrdenes = 'cambiar estado ordenes';
+    case AnularOrdenes = 'anular ordenes';
+
     /**
      * Qué roles tienen cada permiso. super_admin los tiene todos, además de
      * pasar cualquier comprobación por `Gate::before`.
@@ -53,6 +62,15 @@ enum Permiso: string
             self::ConfigurarSistema->value => [$s],
             self::VerClientes->value => [$s, $a, $r, $m, $d],
             self::GestionarClientes->value => [$s, $a, $r],
+            self::VerInstrumentos->value => [$s, $a, $r, $m, $d],
+            self::GestionarInstrumentos->value => [$s, $a, $r],
+            // Magnitudes y puntos de la inspección de recepción.
+            self::GestionarCatalogosLaboratorio->value => [$s, $a],
+            self::VerOrdenes->value => [$s, $a, $r, $m, $d],
+            // Recibir: crear la OT, corregir la recepción y llevar cotización y facturación.
+            self::RecibirOrdenes->value => [$s, $a, $r],
+            self::CambiarEstadoOrdenes->value => [$s, $a, $r, $m, $d],
+            self::AnularOrdenes->value => [$s, $a],
         ];
     }
 }

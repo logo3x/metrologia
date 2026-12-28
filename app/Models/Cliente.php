@@ -75,6 +75,16 @@ class Cliente extends Model
         return $this->hasMany(Contrato::class);
     }
 
+    public function instrumentos(): HasMany
+    {
+        return $this->hasMany(Instrumento::class);
+    }
+
+    public function ordenes(): HasMany
+    {
+        return $this->hasMany(OrdenTrabajo::class);
+    }
+
     public function usuarios(): HasMany
     {
         return $this->hasMany(User::class);
@@ -94,10 +104,13 @@ class Cliente extends Model
         return $this->tipo_documento->abreviatura().' '.$numero;
     }
 
-    /** Con contratos o cuentas del portal no se borra: se desactiva. */
+    /** Con contratos, instrumentos, órdenes o cuentas del portal no se borra: se desactiva. */
     public function estaEnUso(): bool
     {
-        return $this->contratos()->withTrashed()->exists() || $this->usuarios()->exists();
+        return $this->contratos()->withTrashed()->exists()
+            || $this->instrumentos()->withTrashed()->exists()
+            || $this->ordenes()->withTrashed()->exists()
+            || $this->usuarios()->exists();
     }
 
     /** El personal del laboratorio ve todos; una cuenta del portal, solo su cliente. */

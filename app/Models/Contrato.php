@@ -47,10 +47,17 @@ class Contrato extends Model
         return $this->hasMany(Campo::class);
     }
 
-    /** Con campos no se borra: se desactiva. (Se sumarán instrumentos y OT.) */
+    public function instrumentos(): HasMany
+    {
+        return $this->hasMany(Instrumento::class);
+    }
+
+    /** Con campos, instrumentos u órdenes no se borra: se desactiva. */
     public function estaEnUso(): bool
     {
-        return $this->campos()->withTrashed()->exists();
+        return $this->campos()->withTrashed()->exists()
+            || $this->instrumentos()->withTrashed()->exists()
+            || OrdenTrabajo::withTrashed()->where('contrato_id', $this->getKey())->exists();
     }
 
     public function scopeDelAlcanceDe(Builder $consulta, ?User $user): Builder
