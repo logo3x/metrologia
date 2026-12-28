@@ -117,6 +117,28 @@ roles (RF-09).
 - Cada etiqueta lleva QR, URL corta, código de verificación (`VER-XXXXX`),
   fecha de calibración, próxima fecha (si aplica) y número de certificado.
 
+## Copias, correo y tareas programadas
+
+- Copias con spatie/laravel-backup en el disco `local`
+  (`storage/app/private/lims-metrologia`): la base de datos cada noche y los
+  archivos subidos a mano o en la copia completa. Retención: todas por 7 días,
+  una diaria por 16, una semanal por 8 semanas, una mensual por 4 meses y una
+  anual por 2 años, con tope de 5000 MB.
+- La copia solo se envía por correo a administradores activos con correo. Los
+  lunes va a los marcados en Copias de seguridad. Si pesa más de 3 MB, que es
+  el límite de Graph en una sola llamada, sale sin adjunto y se descarga del
+  panel.
+- El correo sale por Microsoft Graph (`MAIL_MAILER=graph`) con una app de
+  Entra ID con el permiso de aplicación Mail.Send. No usa SMTP.
+- No hay un worker permanente: el Programador de tareas de Windows ejecuta
+  `php artisan schedule:run` cada minuto, y eso atiende la cola durante un
+  máximo de 50 segundos.
+- La tabla de Estado del sistema, que también da `sistema:revisar`, marca falla
+  en estos casos: el programador lleva más de 5 minutos sin correr, la última
+  copia tiene más de 2 días, la depuración está encendida en producción, el
+  sitio usa HTTPS sin cookie segura, o hay tareas esperando en la cola más de
+  10 minutos.
+
 ## Orden de construcción
 
 1. Plataforma base: pasos 1 a 8 del §11 de la propuesta de Administración,

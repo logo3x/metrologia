@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Auth\ProveedorPorIdentificador;
+use App\Mail\Transport\MicrosoftGraphTransport;
 use App\Models\User;
 use App\Services\Seguridad\RegistroDeAccesos;
+use App\Services\Sistema\SeguimientoDelProgramador;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use SocialiteProviders\Azure\AzureExtendSocialite;
@@ -35,6 +38,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Microsoft 365 (proveedor de la comunidad de Socialite).
         Event::listen(SocialiteWasCalled::class, [AzureExtendSocialite::class, 'handle']);
+
+        // Correo por Microsoft Graph (MAIL_MAILER=graph).
+        Mail::extend('graph', fn (array $config) => new MicrosoftGraphTransport(
+            (string) ($config['tenant_id'] ?? ''),
+            (string) ($config['client_id'] ?? ''),
+            (string) ($config['client_secret'] ?? ''),
+            (string) ($config['buzon'] ?? ''),
+        ));
+
+        // Última ejecución de cada tarea programada (Estado del sistema).
+        Event::subscribe(SeguimientoDelProgramador::class);
 
         // Restablecer con el enlace del correo: la contraseña deja de ser temporal.
         Event::listen(PasswordReset::class, function (PasswordReset $evento): void {

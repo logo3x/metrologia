@@ -29,6 +29,7 @@ use Spatie\Permission\Traits\HasRoles;
     'password',
     'activo',
     'debe_cambiar_contrasena',
+    'recibe_copia_semanal',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
@@ -47,6 +48,7 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'activo' => 'boolean',
             'debe_cambiar_contrasena' => 'boolean',
+            'recibe_copia_semanal' => 'boolean',
         ];
     }
 
@@ -178,7 +180,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return LogOptions::defaults()
             ->useLogName('usuarios')
-            ->logOnly(['name', 'email', 'documento_identidad', 'activo', 'debe_cambiar_contrasena'])
+            ->logOnly(['name', 'email', 'documento_identidad', 'activo', 'debe_cambiar_contrasena', 'recibe_copia_semanal'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $evento) => match ($evento) {

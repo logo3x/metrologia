@@ -79,6 +79,16 @@ return [
             'transport' => 'array',
         ],
 
+        // Microsoft 365 por Graph (app de Entra ID con Mail.Send de aplicación).
+        // Si no se dan credenciales propias, usa las del inicio con Microsoft.
+        'graph' => [
+            'transport' => 'graph',
+            'tenant_id' => env('MAIL_GRAPH_TENANT_ID') ?: env('AZURE_TENANT_ID'),
+            'client_id' => env('MAIL_GRAPH_CLIENT_ID') ?: env('AZURE_CLIENT_ID'),
+            'client_secret' => env('MAIL_GRAPH_CLIENT_SECRET') ?: env('AZURE_CLIENT_SECRET'),
+            'buzon' => env('MAIL_GRAPH_BUZON') ?: env('MAIL_FROM_ADDRESS'),
+        ],
+
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
