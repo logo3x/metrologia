@@ -1,5 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="MetroLab">
   <title>MetroLab</title>
   <rect width="256" height="256" rx="40" fill="#FFFFFF"/>
-  <g transform="translate(13 14)"><path d="M49.29 190.71 A100 100 0 0 1 114.77 20.14" fill="none" stroke="#0B4A8B" stroke-width="22"/><path d="M125.23 20.14 A100 100 0 0 1 190.71 190.71" fill="none" stroke="#F08A1F" stroke-width="22"/><g stroke="#0B4A8B" stroke-width="6" stroke-linecap="round"><line x1="54.32" y1="102.4" x2="42.73" y2="99.3"/><line x1="67.91" y1="76.29" x2="58.72" y2="68.58"/><line x1="91.26" y1="58.37" x2="86.19" y2="47.5"/><line x1="120" y1="52" x2="120" y2="40"/><line x1="148.74" y1="58.37" x2="153.81" y2="47.5"/></g><rect x="72" y="140" width="26" height="46" rx="6" fill="#0B4A8B"/><rect x="107" y="116" width="26" height="70" rx="6" fill="#0B4A8B"/><rect x="142" y="90" width="26" height="96" rx="6" fill="#F08A1F"/><path d="M30 205 Q120 178 214 196" fill="none" stroke="#0B4A8B" stroke-width="9" stroke-linecap="round"/></g>
+  <g transform="translate(8 16)"><defs>
+    <radialGradient id="ml-iso40-azul" cx="124" cy="112" r="110" gradientUnits="userSpaceOnUse"><stop offset="0.77" stop-color="#0B4A8B"/><stop offset="1" stop-color="#1D6FD1"/></radialGradient>
+    <radialGradient id="ml-iso40-naranja" cx="124" cy="112" r="110" gradientUnits="userSpaceOnUse"><stop offset="0.77" stop-color="#EE7A12"/><stop offset="1" stop-color="#F9A23A"/></radialGradient>
+    <linearGradient id="ml-iso40-liquido" x1="0" y1="158" x2="0" y2="186" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2A9BF0"/><stop offset="1" stop-color="#0B6FD6"/></linearGradient>
+    <mask id="ml-iso40-sin-engranaje" maskUnits="userSpaceOnUse" x="-10" y="-10" width="270" height="250"><rect x="-10" y="-10" width="270" height="250" fill="#fff"/><path d="M218.97 158.84L225.09 156.78L223.64 146.41L217.19 146.12L212.82 138.71L215.7 132.93L207.33 126.62L202.57 130.98L194.24 128.83L192.18 122.71L181.81 124.16L181.52 130.61L174.11 134.98L168.33 132.1L162.02 140.47L166.38 145.23L164.23 153.56L158.11 155.62L159.56 165.99L166.01 166.28L170.38 173.69L167.5 179.47L175.87 185.78L180.63 181.42L188.96 183.57L191.02 189.69L201.39 188.24L201.68 181.79L209.09 177.42L214.87 180.3L221.18 171.93L216.82 167.17ZM204.6 156.2a13 13 0 1 0 -26 0a13 13 0 1 0 26 0Z" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round" fill-rule="nonzero"/></mask>
+    <mask id="ml-iso40-sin-matraz" maskUnits="userSpaceOnUse" x="-10" y="-10" width="270" height="250"><rect x="-10" y="-10" width="270" height="250" fill="#fff"/><path d="M128 125H162V146L181 184Q183 190 177 190H113Q107 190 109 184L128 146Z" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/></mask>
+  </defs>
+  <g mask="url(#ml-iso40-sin-engranaje)"><path d="M46.22 189.78A110 110 0 0 1 48.28 32.21L65.49 50.34A85 85 0 0 0 63.9 172.1Z" fill="url(#ml-iso40-azul)"/><path d="M52.56 28.36A110 110 0 0 1 121.12 2.04L121.77 27.03A85 85 0 0 0 68.8 47.37Z" fill="url(#ml-iso40-azul)"/><path d="M126.88 2.04A110 110 0 0 1 201.1 33.54L183.58 51.37A85 85 0 0 0 126.23 27.03Z" fill="url(#ml-iso40-naranja)"/><path d="M205.1 37.69A110 110 0 0 1 229.19 144.16L205.29 136.85A85 85 0 0 0 186.67 54.57Z" fill="url(#ml-iso40-naranja)"/></g>
+  <g stroke="#0B4A8B" stroke-width="5.5" stroke-linecap="round"><line x1="71.91" y1="68.29" x2="63.48" y2="61.22"/><line x1="85" y1="56.3" x2="78.69" y2="47.29"/><line x1="101.86" y1="47.7" x2="98.28" y2="37.3"/><line x1="124" y1="44" x2="124" y2="33"/><line x1="146.14" y1="47.7" x2="149.72" y2="37.3"/><line x1="176.85" y1="69.21" x2="185.39" y2="62.28"/></g>
+  <path d="M126.71 85.51L121.62 78.09L172.2 48.8Z" fill="#0B4A8B" stroke="#0B4A8B" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="124.2" cy="81.8" r="9.5" fill="#0B4A8B"/>
+  <g fill="#0B4A8B">
+    <path d="M55 96H172Q182 96 182 106Q182 116 172 116H55Q52 116 52 113V99Q52 96 55 96Z"/>
+    <path d="M76 96Q79 84 86 75Q88 73.5 89.5 75V96Z"/>
+    <path d="M147.5 96V88.5Q147.5 84 152 84H158Q162.5 84 162.5 88.5V96Z"/>
+    <path d="M56 116H93L91.5 134L80.5 175H77Q73 141 56 116Z"/>
+    <path d="M95.5 116H111L110 128L100.5 171H97.5L95.5 128Z"/>
+  </g>
+  <rect x="58" y="101" width="102" height="11" rx="1.5" fill="#FFFFFF"/>
+  <path d="M60 102.5v7M63.6 102.5v4M67.2 102.5v4M70.8 102.5v4M74.4 102.5v4M78 102.5v7M81.6 102.5v4M85.2 102.5v4M88.8 102.5v4M92.4 102.5v4M96 102.5v7M99.6 102.5v4M103.2 102.5v4M106.8 102.5v4M110.4 102.5v4M114 102.5v7M117.6 102.5v4M121.2 102.5v4M124.8 102.5v4M128.4 102.5v4M132 102.5v7M135.6 102.5v4M139.2 102.5v4M142.8 102.5v4M146.4 102.5v4M150 102.5v7M153.6 102.5v4" stroke="#0B4A8B" stroke-width="1.6"/>
+  <path d="M218.97 158.84L225.09 156.78L223.64 146.41L217.19 146.12L212.82 138.71L215.7 132.93L207.33 126.62L202.57 130.98L194.24 128.83L192.18 122.71L181.81 124.16L181.52 130.61L174.11 134.98L168.33 132.1L162.02 140.47L166.38 145.23L164.23 153.56L158.11 155.62L159.56 165.99L166.01 166.28L170.38 173.69L167.5 179.47L175.87 185.78L180.63 181.42L188.96 183.57L191.02 189.69L201.39 188.24L201.68 181.79L209.09 177.42L214.87 180.3L221.18 171.93L216.82 167.17ZM204.6 156.2a13 13 0 1 0 -26 0a13 13 0 1 0 26 0Z" fill="#7B93AD" fill-rule="evenodd" mask="url(#ml-iso40-sin-matraz)"/>
+  <path d="M126.5 160Q133 156.5 140 159.5T154 159.5T163.5 160L176.5 184.5H113.5Z" fill="url(#ml-iso40-liquido)"/>
+  <circle cx="143.2" cy="151.5" r="3.6" fill="#2A9BF0"/>
+  <circle cx="134.7" cy="175" r="3" fill="#BFE3FF"/>
+  <circle cx="149" cy="169" r="2" fill="#BFE3FF"/>
+  <path d="M126 127.5H164M131 128V146L110.5 184Q109 187.5 113 187.5H177Q181 187.5 179.5 184L159 146V128" fill="none" stroke="#0B4A8B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M1 219Q118 166 239 214Q118 184 1 219Z" fill="#0B4A8B"/></g>
 </svg>

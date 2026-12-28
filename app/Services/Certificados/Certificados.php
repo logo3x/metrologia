@@ -220,8 +220,9 @@ class Certificados
             'qr' => CodigoQr::png($url, 6),
             'url' => $url,
             'urlCorta' => self::urlCorta(),
+            // Marca del sistema (MetroLab Confipetrol) y del laboratorio emisor (Protexa).
+            'logoMetrolab' => self::archivoComoDatos(public_path('images/metrolab/metrolab-logo.png')),
             'logoProtexa' => self::archivoComoDatos(public_path('images/logo-protexa.png')),
-            'logoConfipetrol' => self::archivoComoDatos(public_path('images/logo-confipetrol.png')),
             'laboratorio' => [
                 'nombre' => (string) config('laboratorio.nombre'),
                 'direccion' => (string) config('laboratorio.direccion'),

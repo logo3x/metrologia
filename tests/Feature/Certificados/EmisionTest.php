@@ -152,3 +152,8 @@ it('corregir el certificado de un equipo ya entregado no lo devuelve al laborato
 it('normaliza el código escrito a mano', function (string $escrito) {
     expect(Certificado::normalizarCodigo($escrito))->toBe('VER-7K4QM');
 })->with(['VER-7K4QM', 'ver-7k4qm', '7k4qm', ' ver 7K4QM ']);
+
+it('el certificado tiene a mano el logo de MetroLab en PNG, porque DomPDF no lee SVG con fuentes', function () {
+    expect(Certificados::archivoComoDatos(public_path('images/metrolab/metrolab-logo.png')))
+        ->toStartWith('data:image/png;base64,');
+});

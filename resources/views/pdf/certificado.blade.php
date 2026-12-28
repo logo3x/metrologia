@@ -69,8 +69,8 @@
 
     <table class="encabezado">
         <tr>
-            <td style="width: 22%">@if ($logoProtexa)<img src="{{ $logoProtexa }}" style="height: 32px">@endif</td>
-            <td style="width: 52%; text-align: center">
+            <td style="width: 26%">@if ($logoMetrolab)<img src="{{ $logoMetrolab }}" style="height: 46px">@endif</td>
+            <td style="width: 48%; text-align: center">
                 <div class="titulo">CERTIFICADO DE CALIBRACIÓN</div>
                 <div class="numero">N.º {{ $certificado->numero }}</div>
             </td>
@@ -86,8 +86,8 @@
                             {{ $acreditacion['numero'] }}
                         </div>
                     @endif
-                @elseif ($logoConfipetrol)
-                    <img src="{{ $logoConfipetrol }}" style="height: 32px">
+                @elseif ($logoProtexa)
+                    <img src="{{ $logoProtexa }}" style="height: 22px">
                 @endif
             </td>
         </tr>

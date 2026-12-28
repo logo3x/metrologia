@@ -288,11 +288,16 @@ tomó lo que encaja con lo construido.
   Confía». Se usa en los dos paneles, los inicios de sesión, las páginas
   públicas de seguimiento y verificación, el modo campo, el favicon y el
   nombre de la aplicación (`APP_NAME`).
-- **Documentos oficiales:** el certificado, el acta y las etiquetas conservan
-  la identidad del laboratorio emisor (Protexa + Confipetrol y `LAB_NOMBRE`).
-  Solo se ajustaron sus colores a la paleta del manual.
-- **Logotipos:** van en `public/images/metrolab/` y se redibujaron en SVG a
-  partir del concepto del kit, con estas correcciones:
+- **Documentos oficiales:** el certificado lleva MetroLab a la izquierda y, a
+  la derecha, el símbolo ONAC si la magnitud está acreditada o el logo de
+  Protexa si no lo está. El nombre del laboratorio emisor (`LAB_NOMBRE`) sigue
+  debajo del encabezado. DomPDF no lee SVG con fuentes, así que el
+  certificado usa `metrolab-logo.png`, exportado del SVG. El acta y las
+  etiquetas conservan Protexa + Confipetrol; solo cambiaron sus colores.
+- **Logotipos:** van en `public/images/metrolab/` y se redibujaron en SVG
+  calcando el logotipo del manual: arco de medidor azul y naranja en cuatro
+  tramos, marcas, aguja, calibrador, matraz con líquido, engranaje gris y la
+  curva inferior. Se le hicieron estos ajustes:
   - trazos del emblema limpios;
   - lienzo ajustado;
   - versión negativa para el modo oscuro;
@@ -311,9 +316,10 @@ tomó lo que encaja con lo construido.
   - grises slate.
 
   Las escalas del azul, el naranja y el informativo están hechas a mano.
-- **Tipografía:** se mantiene Inter, servida desde el propio servidor. Poppins
-  para títulos requiere agregar una dependencia (`@fontsource/poppins`), y
-  queda pendiente de aprobación. El manual admite una alternativa del sistema.
+- **Tipografía:** Inter para el texto y Poppins (`@fontsource/poppins`,
+  licencia SIL OFL, aprobada por el usuario) para títulos, servidas desde el
+  propio servidor. Los SVG del logotipo llevan Poppins incrustada en woff2,
+  porque una imagen SVG no carga fuentes externas.
 - **Inicio del panel:** se agregaron dos cuadros.
   - Indicadores: órdenes en proceso, calibraciones en revisión técnica y
     equipos con calibración vigente, por vencer y vencida. Cada cifra sale de
@@ -373,7 +379,9 @@ tomó lo que encaja con lo construido.
       certificada (consultar con calidad o con el organismo acreditador).
 - [ ] Dominio No-IP `*.sytes.net` para `APP_URL` y `LAB_URL_CORTA` (la URL
       corta ya es propia), con certificado TLS.
-- [ ] Arte final vectorial de MetroLab (reemplaza los SVG de
-      `public/images/metrolab/`) y aprobación de la fuente Poppins.
+- [ ] Validar con diseño el logotipo redibujado (o entregar el arte final con
+      los mismos nombres en `public/images/metrolab/`). Si cambia, volver a
+      exportar `metrolab-logo.png` para el certificado.
+- [ ] Decidir si el acta y las etiquetas también llevan MetroLab.
 - [ ] Credenciales de Azure (inicio de sesión) y de Microsoft Graph (correo).
 - [ ] Dominio de correo exacto de Confipetrol para `AZURE_DOMINIO_PERMITIDO`.
