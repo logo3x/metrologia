@@ -3,8 +3,14 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/publico/**/*.blade.php';
 
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Marca: azul Confipetrol y naranja de acento. */
+    --color-marca: #0057a8;
+    --color-marca-oscuro: #003f7a;
+    --color-acento: #f78a1e;
 }

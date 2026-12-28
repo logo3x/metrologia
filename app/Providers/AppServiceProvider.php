@@ -4,14 +4,19 @@ namespace App\Providers;
 
 use App\Auth\ProveedorPorIdentificador;
 use App\Mail\Transport\MicrosoftGraphTransport;
+use App\Models\Calibracion;
 use App\Models\User;
+use App\Policies\CalibracionPolicy;
 use App\Services\Seguridad\RegistroDeAccesos;
 use App\Services\Sistema\SeguimientoDelProgramador;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use SocialiteProviders\Azure\AzureExtendSocialite;
@@ -28,7 +33,20 @@ class AppServiceProvider extends ServiceProvider
     {
         // El superadministrador pasa cualquier comprobación de permisos. Se
         // devuelve null (no false) para que el resto siga por las políticas.
-        Gate::before(fn (User $user) => $user->esSuperAdmin() ? true : null);
+        // Excepción: la separación de funciones en las calibraciones (quien
+        // calibra no revisa, nadie edita lo ajeno ni borra) la decide la
+        // política también para él.
+        Gate::before(function (User $user, string $habilidad, array $argumentos): ?bool {
+            if (! $user->esSuperAdmin()) {
+                return null;
+            }
+
+            if (($argumentos[0] ?? null) instanceof Calibracion && in_array($habilidad, CalibracionPolicy::SIN_EXCEPCIONES, true)) {
+                return null;
+            }
+
+            return true;
+        });
 
         // Política de contraseñas: mínimo 10, con letras y números.
         Password::defaults(fn () => Password::min(10)->letters()->numbers());
@@ -38,6 +56,12 @@ class AppServiceProvider extends ServiceProvider
 
         // Microsoft 365 (proveedor de la comunidad de Socialite).
         Event::listen(SocialiteWasCalled::class, [AzureExtendSocialite::class, 'handle']);
+
+        // Seguimiento público: 10 consultas por minuto y 50 por hora por IP.
+        RateLimiter::for('seguimiento', fn (Request $request) => [
+            Limit::perMinute(10)->by($request->ip()),
+            Limit::perHour(50)->by($request->ip()),
+        ]);
 
         // Correo por Microsoft Graph (MAIL_MAILER=graph).
         Mail::extend('graph', fn (array $config) => new MicrosoftGraphTransport(

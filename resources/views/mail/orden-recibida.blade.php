@@ -6,8 +6,12 @@
 <x-mail::panel>
 Código de su orden: **{{ $orden->codigo }}**
 
-Guárdelo: es el que debe indicar en cualquier consulta sobre estos equipos.
+Con él puede ver en qué va cada equipo, sin crear cuenta.
 </x-mail::panel>
+
+<x-mail::button :url="route('seguimiento', ['codigo' => $orden->codigo])">
+Ver el estado de mi orden
+</x-mail::button>
 
 <x-mail::table>
 | Instrumento | Serie | TAG |
@@ -17,7 +21,7 @@ Guárdelo: es el que debe indicar en cualquier consulta sobre estos equipos.
 @endforeach
 </x-mail::table>
 
-Le avisaremos cuando estén listos para entrega.
+Para consultar le pediremos también el NIT o cédula del cliente, o este correo.
 
 {{ config('app.name') }}
 </x-mail::message>

@@ -98,6 +98,38 @@ class OrdenTrabajo extends Model
         return $this->contacto?->email ?: $this->cliente?->email;
     }
 
+    /**
+     * Seguimiento público (RF-05): el dato que escribe el cliente debe ser el
+     * documento del cliente (NIT con o sin dígito de verificación, cédula...)
+     * o el correo al que llegó el aviso. Sin eso, el código solo no basta.
+     */
+    public function coincideConDatoDeSeguridad(string $dato): bool
+    {
+        $dato = trim($dato);
+
+        if ($dato === '') {
+            return false;
+        }
+
+        if (str_contains($dato, '@')) {
+            $correo = mb_strtolower($dato);
+            $validos = array_filter([mb_strtolower((string) $this->contacto?->email), mb_strtolower((string) $this->cliente?->email)]);
+
+            return in_array($correo, $validos, true);
+        }
+
+        $documento = $this->cliente?->numero_documento;
+
+        if ($documento === null) {
+            return false;
+        }
+
+        $escrito = strtoupper((string) preg_replace('/[^0-9A-Za-z]/', '', $dato));
+
+        return hash_equals($documento, $escrito)
+            || ($this->cliente->digito_verificacion !== null && hash_equals($documento.$this->cliente->digito_verificacion, $escrito));
+    }
+
     public function scopeDelAlcanceDe(Builder $consulta, ?User $user): Builder
     {
         if ($user?->veTodoElLaboratorio()) {

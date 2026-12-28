@@ -33,6 +33,11 @@ enum Permiso: string
     case CambiarEstadoOrdenes = 'cambiar estado ordenes';
     case AnularOrdenes = 'anular ordenes';
 
+    case VerPatrones = 'ver patrones';
+    case GestionarPatrones = 'gestionar patrones';
+    case RegistrarCalibraciones = 'registrar calibraciones';
+    case AprobarCalibraciones = 'aprobar calibraciones';
+
     /**
      * Qué roles tienen cada permiso. super_admin los tiene todos, además de
      * pasar cualquier comprobación por `Gate::before`.
@@ -71,6 +76,12 @@ enum Permiso: string
             self::RecibirOrdenes->value => [$s, $a, $r],
             self::CambiarEstadoOrdenes->value => [$s, $a, $r, $m, $d],
             self::AnularOrdenes->value => [$s, $a],
+            self::VerPatrones->value => [$s, $a, $m, $d],
+            self::GestionarPatrones->value => [$s, $a, $d],
+            // Quien calibra nunca aprueba su propia calibración (lo impone el
+            // servicio de calibraciones, también para el superadministrador).
+            self::RegistrarCalibraciones->value => [$s, $m, $d],
+            self::AprobarCalibraciones->value => [$s, $d],
         ];
     }
 }

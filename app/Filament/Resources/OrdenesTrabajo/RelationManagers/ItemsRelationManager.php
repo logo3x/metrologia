@@ -6,9 +6,12 @@ use App\Actions\Ordenes\GuardarRecepcion;
 use App\Enums\EstadoOrden;
 use App\Enums\ResultadoInspeccion;
 use App\Enums\RolSistema;
+use App\Filament\Resources\Calibraciones\CalibracionResource;
+use App\Models\Calibracion;
 use App\Models\ItemOrden;
 use App\Models\OrdenTrabajo;
 use App\Models\User;
+use App\Services\Calibraciones\Calibraciones;
 use App\Services\Ordenes\FlujoDeEstados;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -45,7 +48,7 @@ class ItemsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['instrumento.magnitud', 'metrologo']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['instrumento.magnitud', 'metrologo', 'calibracion']))
             ->columns([
                 TextColumn::make('instrumento.descripcion')
                     ->label('Instrumento')
@@ -64,10 +67,31 @@ class ItemsRelationManager extends RelationManager
             ])
             ->recordActions([
                 $this->verRecepcionAction(),
+                Action::make('calibracion')
+                    ->label(fn (ItemOrden $record) => $record->calibracion ? 'Calibración' : 'Calibrar')
+                    ->icon(Heroicon::OutlinedWrenchScrewdriver)
+                    ->color(fn (ItemOrden $record) => $record->calibracion ? 'gray' : 'primary')
+                    ->visible(fn (ItemOrden $record) => $record->calibracion
+                        ? auth()->user()->can('view', $record->calibracion)
+                        : auth()->user()->can('create', Calibracion::class)
+                            && ! $this->getOwnerRecord()->estaAnulada()
+                            && $record->estado->paso() <= EstadoOrden::EnCalibracion->paso())
+                    ->requiresConfirmation(fn (ItemOrden $record) => $record->calibracion === null)
+                    ->modalHeading('Iniciar calibración')
+                    ->modalDescription('Queda a su nombre y el instrumento pasa a «En calibración».')
+                    ->action(function (ItemOrden $record) {
+                        $calibracion = $record->calibracion ?? app(Calibraciones::class)->iniciar($record, auth()->user());
+
+                        return redirect(CalibracionResource::getUrl(
+                            auth()->user()->can('update', $calibracion) ? 'edit' : 'view',
+                            ['record' => $calibracion],
+                        ));
+                    }),
                 Action::make('cambiarEstado')
                     ->label('Cambiar estado')
                     ->icon(Heroicon::OutlinedArrowPath)
-                    ->visible(fn () => $this->puedeCambiarEstado())
+                    ->visible(fn (ItemOrden $record) => $this->puedeCambiarEstado()
+                        && app(FlujoDeEstados::class)->destinosPosibles($record->estado) !== [])
                     ->schema(fn (ItemOrden $record) => $this->formularioDeEstado(
                         collect(app(FlujoDeEstados::class)->destinosPosibles($record->estado))
                             ->mapWithKeys(fn (EstadoOrden $e) => [$e->value => $e->getLabel()])->all(),
@@ -97,7 +121,8 @@ class ItemsRelationManager extends RelationManager
                     ->label('Cambiar estado')
                     ->icon(Heroicon::OutlinedArrowPath)
                     ->visible(fn () => $this->puedeCambiarEstado())
-                    ->schema($this->formularioDeEstado(EstadoOrden::opcionesDelFlujo()))
+                    ->schema($this->formularioDeEstado(collect([EstadoOrden::Recibido, EstadoOrden::EnEvaluacion, EstadoOrden::EnCalibracion, EstadoOrden::Entregado])
+                        ->mapWithKeys(fn (EstadoOrden $e) => [$e->value => $e->getLabel()])->all()))
                     ->action(fn (array $data, Collection $records) => $this->cambiar($records, $data))
                     ->deselectRecordsAfterCompletion(),
             ]);

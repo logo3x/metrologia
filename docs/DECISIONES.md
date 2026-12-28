@@ -110,14 +110,46 @@ roles (RF-09).
   cliente interno), pero «Entregado» solo sale de «Listo para entrega».
   Devolver un instrumento a un paso anterior exige un motivo. La OT va en el
   estado de su instrumento más atrasado.
-- Por ahora los estados se cambian a mano. En la Fase 2 «En revisión» y
-  «Listo para entrega» quedarán atados a la calibración registrada y aprobada.
+- Desde la Fase 2, «En revisión» y «Listo para entrega» ya no se ponen a mano:
+  los pone la calibración (ver abajo).
 - Las OT nunca se borran: se anulan con motivo. La recepción solo se corrige
   mientras ningún instrumento ha avanzado, y el cliente de la OT no cambia.
 - La línea de tiempo no se edita ni se borra. Cada paso marca si lo verá el
   cliente en el seguimiento público (Fase 2).
 - Las fotos se reducen a 1600 px en el navegador antes de subirse y se guardan
   en el disco privado. En el acta PDF van reducidas a 640 px.
+
+### Fase 2: seguimiento, patrones, calibración y revisión
+
+- Seguimiento público en `/seguimiento`, sin login. Se consulta con el código
+  de la OT más el NIT (con o sin dígito de verificación), la cédula o el
+  correo que recibió el aviso. Si algo no coincide, el mensaje es el mismo
+  que si la orden no existiera, para no revelar qué códigos existen. Máximo
+  10 consultas por minuto y 50 por hora por IP.
+- La orden consultada queda abierta solo en esa sesión del navegador. Las
+  fotos se sirven reducidas a 800 px con enlaces firmados que vencen en 30
+  minutos y exigen además la sesión. El cliente solo ve los comentarios
+  marcados como públicos; los motivos de devolución técnica son internos.
+- Patrones: vigente, por vencer (30 días), vencido, en mantenimiento o
+  inactivo. Un patrón vencido, en mantenimiento o inactivo en la fecha de la
+  calibración no se puede usar; se vuelve a comprobar al enviar a revisión.
+  La calibración guarda el certificado y el vencimiento que tenía el patrón
+  ese día.
+- Aviso diario a las 06:30 (`patrones:avisar`) a superadministradores,
+  administradores y directores técnicos: notificación en el panel y correo.
+- Flujo de la calibración: el metrólogo la inicia (el instrumento pasa a «En
+  calibración»), la registra y la envía a revisión («En revisión»). El
+  director técnico la aprueba («Listo para entrega») o la devuelve con motivo
+  («En calibración»). Enviada o aprobada, ya no se modifica.
+- Separación de funciones: quien hizo la calibración nunca la revisa, ni
+  siquiera si es director técnico o superadministrador. Esta regla y «solo el
+  metrólogo dueño edita» se saltan la excepción general del superadministrador.
+- Mientras llegan las hojas por magnitud, los puntos de medición son
+  genéricos: referencia, hasta 5 lecturas, incertidumbre y k. El sistema
+  calcula promedio, error y desviación estándar. Además se puede adjuntar la
+  hoja de cálculo del laboratorio.
+- Recepción no ve las calibraciones; las ven el personal técnico y la
+  administración.
 
 ## Certificados y firma
 

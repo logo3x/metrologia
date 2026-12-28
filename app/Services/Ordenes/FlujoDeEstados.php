@@ -13,9 +13,13 @@ use Illuminate\Validation\ValidationException;
 /**
  * Cambios de estado de los instrumentos de una OT (RF-06). Reglas:
  *
- * - Hacia adelante se puede saltar pasos (p. ej. sin cotización), salvo
- *   «Entregado», que solo sale de «Listo para entrega».
- * - Hacia atrás (una revisión que devuelve a calibración) exige un motivo.
+ * - A mano se mueve entre «Recibido», «En evaluación» y «En calibración»,
+ *   saltando pasos hacia adelante (p. ej. sin cotización); hacia atrás exige
+ *   un motivo.
+ * - «En revisión» y «Listo para entrega» solo los pone la calibración
+ *   (enviarla a revisión y aprobarla). Mientras está en revisión, el
+ *   instrumento no se mueve a mano.
+ * - «Entregado» solo sale de «Listo para entrega» y ya no cambia.
  * - La OT va en el estado del instrumento más atrasado.
  * - Una OT anulada no cambia más.
  *
@@ -77,14 +81,46 @@ class FlujoDeEstados
         });
     }
 
-    /** Estados a los que puede pasar un instrumento desde el suyo. @return list<EstadoOrden> */
+    /** Estados a los que se puede pasar a mano un instrumento desde el suyo. @return list<EstadoOrden> */
     public function destinosPosibles(EstadoOrden $actual): array
     {
-        return array_values(array_filter(
-            EstadoOrden::flujo(),
-            fn (EstadoOrden $destino) => $destino !== $actual
-                && ($destino !== EstadoOrden::Entregado || $actual === EstadoOrden::ListoParaEntrega),
-        ));
+        $manuales = [EstadoOrden::Recibido, EstadoOrden::EnEvaluacion, EstadoOrden::EnCalibracion];
+
+        return match ($actual) {
+            EstadoOrden::EnRevision, EstadoOrden::Entregado, EstadoOrden::Anulada => [],
+            EstadoOrden::ListoParaEntrega => [EstadoOrden::Entregado],
+            default => array_values(array_filter($manuales, fn (EstadoOrden $destino) => $destino !== $actual)),
+        };
+    }
+
+    /**
+     * Movimiento que hace la calibración (iniciarla, enviarla a revisión,
+     * devolverla o aprobarla). No pasa por las reglas de los cambios a mano,
+     * pero deja el mismo rastro en la línea de tiempo.
+     */
+    public function porCalibracion(ItemOrden $item, EstadoOrden $nuevo, User $quien, ?string $comentario = null, bool $publico = true): void
+    {
+        if ($item->orden->estaAnulada()) {
+            throw ValidationException::withMessages(['estado' => 'La orden está anulada.']);
+        }
+
+        if ($item->estado === $nuevo) {
+            return;
+        }
+
+        DB::transaction(function () use ($item, $nuevo, $quien, $comentario, $publico) {
+            $item->update(['estado' => $nuevo]);
+
+            $item->orden->historial()->create([
+                'item_orden_id' => $item->getKey(),
+                'estado' => $nuevo,
+                'comentario' => $comentario,
+                'publico' => $publico,
+                'usuario_id' => $quien->getKey(),
+            ]);
+
+            $this->recalcular($item->orden, $quien);
+        });
     }
 
     private function validar(ItemOrden $item, EstadoOrden $nuevo, ?string $comentario): void
@@ -100,7 +136,11 @@ class FlujoDeEstados
         }
 
         if (! in_array($nuevo, $this->destinosPosibles($item->estado), true)) {
-            throw ValidationException::withMessages(['estado' => "{$nombre}: solo se entrega lo que está listo para entrega."]);
+            throw ValidationException::withMessages(['estado' => match (true) {
+                $nuevo === EstadoOrden::Entregado => "{$nombre}: solo se entrega lo que está listo para entrega.",
+                in_array($nuevo, [EstadoOrden::EnRevision, EstadoOrden::ListoParaEntrega], true) => "{$nombre}: ese paso lo da la calibración (enviarla a revisión o aprobarla).",
+                default => "{$nombre}: desde «{$item->estado->getLabel()}» no se puede pasar a «{$nuevo->getLabel()}» a mano.",
+            }]);
         }
 
         if ($nuevo->paso() < $item->estado->paso() && $comentario === null) {

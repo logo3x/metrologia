@@ -44,3 +44,9 @@ Schedule::command('backup:monitor')
     ->weekdays()
     ->at('07:30')
     ->description('Vigilar las copias');
+
+// Patrones vencidos o por vencer en 30 días: aviso a administradores y
+// directores técnicos (campana del panel y correo).
+Schedule::command('patrones:avisar')
+    ->dailyAt('06:30')
+    ->description('Avisar patrones por vencer');

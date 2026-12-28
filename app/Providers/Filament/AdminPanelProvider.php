@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Enums\GrupoMenu;
 use App\Filament\Pages\Auth\CambiarContrasena;
 use App\Filament\Pages\Auth\Login;
+use App\Http\Controllers\Calibraciones\HojaDeCalculoController;
 use App\Http\Controllers\Ordenes\ActaRecepcionController;
 use App\Http\Controllers\Ordenes\DocumentoOrdenController;
 use App\Http\Middleware\AutenticaPanel;
@@ -114,6 +115,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('/ordenes-trabajo/{orden}/acta/descargar', ActaRecepcionController::class)->name('ordenes.acta');
                 Route::get('/ordenes-trabajo/{orden}/{tipo}/descargar', DocumentoOrdenController::class)
                     ->whereIn('tipo', array_keys(DocumentoOrdenController::TIPOS))->name('ordenes.documento');
+                Route::get('/calibraciones/{calibracion}/hoja/descargar', HojaDeCalculoController::class)->name('calibraciones.hoja');
             })
             ->userMenuItems([
                 Action::make('cambiar-contrasena')

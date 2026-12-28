@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Un instrumento dentro de una OT, con su propio estado y su recepción:
@@ -47,6 +48,11 @@ class ItemOrden extends Model
     public function metrologo(): BelongsTo
     {
         return $this->belongsTo(User::class, 'metrologo_id');
+    }
+
+    public function calibracion(): HasOne
+    {
+        return $this->hasOne(Calibracion::class);
     }
 
     /** Puntos del checklist con novedad. @return list<string> */
