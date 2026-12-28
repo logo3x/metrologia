@@ -63,7 +63,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // Busca por correo o por cédula (App\Auth\ProveedorPorIdentificador).
+            'driver' => 'identificador',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

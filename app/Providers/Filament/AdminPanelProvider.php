@@ -3,9 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Enums\GrupoMenu;
+use App\Filament\Pages\Auth\CambiarContrasena;
 use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\AutenticaPanel;
+use App\Http\Middleware\RequiereCambioDeContrasena;
 use App\Support\Correo;
+use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -21,6 +24,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -102,6 +106,16 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
             ])
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.sesion-caducada'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.login-microsoft'))
+            ->authenticatedRoutes(function (): void {
+                Route::get('/cambiar-contrasena', CambiarContrasena::class)->name('cambiar-contrasena');
+            })
+            ->userMenuItems([
+                Action::make('cambiar-contrasena')
+                    ->label('Cambiar contraseña')
+                    ->icon('heroicon-o-key')
+                    ->url(fn () => CambiarContrasena::getUrl()),
+            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
@@ -113,11 +127,10 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
-            // Persistentes: corren también en cada clic de Livewire. En el
-            // paso de acceso se suman, en este orden, el cambio obligatorio de
-            // contraseña y la comprobación de que la cuenta tenga cliente.
+            // Persistentes: corren también en cada clic de Livewire.
             ->authMiddleware([
                 AutenticaPanel::class,
+                RequiereCambioDeContrasena::class,
             ], isPersistent: true);
 
         // Recuperar contraseña solo si de verdad sale correo.

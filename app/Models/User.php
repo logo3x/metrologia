@@ -9,6 +9,7 @@ use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -75,6 +76,28 @@ class User extends Authenticatable implements FilamentUser
         return $limpio === '' ? null : $limpio;
     }
 
+    /**
+     * Busca por correo (si lleva @, en minúsculas) o por cédula normalizada.
+     * Lo que no se puede leer como cédula no encuentra a nadie: nunca
+     * coincide con las cuentas que no tienen cédula.
+     */
+    public function scopePorIdentificador(Builder $consulta, string $identificador): Builder
+    {
+        $identificador = trim($identificador);
+
+        if (str_contains($identificador, '@')) {
+            return $consulta->where('email', mb_strtolower($identificador));
+        }
+
+        $documento = static::normalizarDocumento($identificador);
+
+        if ($documento === null || ! preg_match(self::FORMATO_DOCUMENTO, $documento)) {
+            return $consulta->whereRaw('1 = 0');
+        }
+
+        return $consulta->where('documento_identidad', $documento);
+    }
+
     /** Se guarda normalizada la escriba quien la escriba (panel, consola o importación). */
     protected function documentoIdentidad(): Attribute
     {
@@ -108,6 +131,11 @@ class User extends Authenticatable implements FilamentUser
         };
 
         if ($permiso === null) {
+            return false;
+        }
+
+        // Una cuenta del portal sin cliente no vería nada: no entra.
+        if ($panel->getId() === 'portal' && $this->cliente_id === null && ! $this->esSuperAdmin()) {
             return false;
         }
 

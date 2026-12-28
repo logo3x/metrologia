@@ -9,6 +9,16 @@
 
         Livewire.interceptRequest(({ onError }) => {
             onError(({ response, preventDefault }) => {
+                // Contraseña temporal: el servidor indica a dónde ir.
+                let destino = response.headers?.get('X-Redirigir')
+
+                if (destino) {
+                    preventDefault()
+                    window.location.href = destino
+
+                    return
+                }
+
                 if (! [401, 419].includes(response.status)) {
                     return
                 }

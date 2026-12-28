@@ -50,7 +50,8 @@ class CambioDeContrasena
      */
     public function anular(User $user, ?User $quien = null, string $canal = 'panel'): void
     {
-        $user->forceFill(['password' => Str::password(32), 'debe_cambiar_contrasena' => true])->save();
+        // Nadie la conoce, así que no tiene sentido pedir que la cambie.
+        $user->forceFill(['password' => Str::password(32), 'debe_cambiar_contrasena' => false])->save();
         $this->cerrarSesiones($user);
         $this->registro->anotar(RegistroDeAccesos::ANULADA, $user, $canal, causante: $quien);
     }
