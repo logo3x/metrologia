@@ -50,3 +50,10 @@ Schedule::command('backup:monitor')
 Schedule::command('patrones:avisar')
     ->dailyAt('06:30')
     ->description('Avisar patrones por vencer');
+
+// Calibración de los equipos de los clientes por vencer (30 y 15 días antes
+// y el día que vence): correo al cliente y aviso en el panel a recepción y
+// administración. Antes de la jornada, para que el correo llegue temprano.
+Schedule::command('certificados:avisar-vencimientos')
+    ->dailyAt('07:00')
+    ->description('Avisar vencimientos de calibración de equipos');

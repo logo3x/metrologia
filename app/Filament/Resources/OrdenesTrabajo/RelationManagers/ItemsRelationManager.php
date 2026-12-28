@@ -7,6 +7,7 @@ use App\Enums\EstadoOrden;
 use App\Enums\ResultadoInspeccion;
 use App\Enums\RolSistema;
 use App\Filament\Resources\Calibraciones\CalibracionResource;
+use App\Filament\Resources\Certificados\CertificadoResource;
 use App\Models\Calibracion;
 use App\Models\ItemOrden;
 use App\Models\OrdenTrabajo;
@@ -48,7 +49,7 @@ class ItemsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['instrumento.magnitud', 'metrologo', 'calibracion']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['instrumento.magnitud', 'metrologo', 'calibracion.certificado']))
             ->columns([
                 TextColumn::make('instrumento.descripcion')
                     ->label('Instrumento')
@@ -87,6 +88,14 @@ class ItemsRelationManager extends RelationManager
                             ['record' => $calibracion],
                         ));
                     }),
+                Action::make('certificado')
+                    ->label(fn (ItemOrden $record) => $record->calibracion?->certificado?->numero ?? 'Certificado')
+                    ->icon(Heroicon::OutlinedDocumentCheck)
+                    ->color('success')
+                    ->visible(fn (ItemOrden $record) => $record->calibracion?->certificado !== null && CertificadoResource::canViewAny())
+                    ->url(fn (ItemOrden $record) => $record->calibracion?->certificado
+                        ? CertificadoResource::getUrl('view', ['record' => $record->calibracion->certificado])
+                        : null),
                 Action::make('cambiarEstado')
                     ->label('Cambiar estado')
                     ->icon(Heroicon::OutlinedArrowPath)

@@ -7,9 +7,11 @@ use App\Enums\EstadoOrden;
 use App\Enums\Permiso;
 use App\Enums\ResultadoCalibracion;
 use App\Models\Calibracion;
+use App\Models\Certificado;
 use App\Models\ItemOrden;
 use App\Models\Patron;
 use App\Models\User;
+use App\Services\Certificados\Certificados;
 use App\Services\Ordenes\FlujoDeEstados;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -27,14 +29,18 @@ use Illuminate\Validation\ValidationException;
  *   entrega». Devolverla exige motivo y la regresa a «En calibración».
  * - Quien la hizo nunca la aprueba, aunque tenga el permiso o sea
  *   superadministrador.
- * - Aprobada, ya no cambia.
+ * - Aprobada, ya no cambia y se emite su certificado firmado por quien la
+ *   aprobó. La próxima calibración (opcional) es la vigencia del certificado.
  */
 class Calibraciones
 {
     /** Lecturas por punto: de 1 a 5. */
     public const MAXIMO_LECTURAS = 5;
 
-    public function __construct(private readonly FlujoDeEstados $flujo) {}
+    public function __construct(
+        private readonly FlujoDeEstados $flujo,
+        private readonly Certificados $certificados,
+    ) {}
 
     public function iniciar(ItemOrden $item, User $metrologo): Calibracion
     {
@@ -54,6 +60,7 @@ class Calibraciones
                 'estado' => EstadoCalibracion::Borrador,
                 'unidad' => $item->instrumento->magnitud?->unidad,
                 'fecha_calibracion' => now()->toDateString(),
+                'proxima_calibracion' => self::proximaSugerida($item, today())?->toDateString(),
             ]);
 
             $item->update(['metrologo_id' => $metrologo->getKey()]);
@@ -64,7 +71,7 @@ class Calibraciones
     }
 
     /**
-     * @param  array{procedimiento?: ?string, temperatura_ambiente?: mixed, humedad_relativa?: mixed, unidad?: ?string, fecha_calibracion?: mixed, puntos?: array<int, array<string, mixed>>, resultado?: mixed, hoja_calculo?: ?string, observaciones?: ?string, patrones?: list<int>}  $datos
+     * @param  array{proxima_calibracion?: mixed, procedimiento?: ?string, temperatura_ambiente?: mixed, humedad_relativa?: mixed, unidad?: ?string, fecha_calibracion?: mixed, puntos?: array<int, array<string, mixed>>, resultado?: mixed, hoja_calculo?: ?string, observaciones?: ?string, patrones?: list<int>}  $datos
      */
     public function guardar(Calibracion $calibracion, User $quien, array $datos): Calibracion
     {
@@ -76,19 +83,28 @@ class Calibraciones
             throw ValidationException::withMessages(['fecha_calibracion' => 'La fecha de calibración no puede ser futura.']);
         }
 
+        $proxima = array_key_exists('proxima_calibracion', $datos)
+            ? (filled($datos['proxima_calibracion']) ? Carbon::parse($datos['proxima_calibracion'])->startOfDay() : null)
+            : $calibracion->proxima_calibracion;
+
+        if ($proxima !== null && $proxima->lte($fecha)) {
+            throw ValidationException::withMessages(['proxima_calibracion' => 'La próxima calibración debe ser posterior a la fecha de calibración.']);
+        }
+
         $patrones = Patron::query()->whereKey($datos['patrones'] ?? [])->get();
         $this->exigirPatronesUsables($patrones, $fecha);
 
         $resultado = $datos['resultado'] ?? null;
         $resultado = $resultado instanceof ResultadoCalibracion ? $resultado : ResultadoCalibracion::tryFrom((string) $resultado);
 
-        DB::transaction(function () use ($calibracion, $datos, $fecha, $patrones, $resultado) {
+        DB::transaction(function () use ($calibracion, $datos, $fecha, $proxima, $patrones, $resultado) {
             $calibracion->update([
                 'procedimiento' => $this->texto($datos['procedimiento'] ?? null),
                 'temperatura_ambiente' => $this->numero($datos['temperatura_ambiente'] ?? null),
                 'humedad_relativa' => $this->numero($datos['humedad_relativa'] ?? null),
                 'unidad' => $this->texto($datos['unidad'] ?? null),
                 'fecha_calibracion' => $fecha->toDateString(),
+                'proxima_calibracion' => $proxima?->toDateString(),
                 'puntos' => self::calcularPuntos($datos['puntos'] ?? []),
                 'resultado' => $resultado,
                 'hoja_calculo' => $datos['hoja_calculo'] ?? null,
@@ -130,7 +146,7 @@ class Calibraciones
                 'motivo_devolucion' => null,
             ]);
 
-            $this->flujo->porCalibracion($calibracion->item, EstadoOrden::EnRevision, $quien);
+            $this->certificados->moverInstrumento($calibracion->item, EstadoOrden::EnRevision, $quien, publico: true);
         });
     }
 
@@ -147,23 +163,33 @@ class Calibraciones
             $calibracion->update(['estado' => EstadoCalibracion::Devuelta, 'motivo_devolucion' => $motivo]);
 
             // El motivo técnico es interno; el cliente solo ve que volvió a calibración.
-            $this->flujo->porCalibracion($calibracion->item, EstadoOrden::EnCalibracion, $revisor, "Devuelta en revisión: {$motivo}", publico: false);
+            $this->certificados->moverInstrumento($calibracion->item, EstadoOrden::EnCalibracion, $revisor, "Devuelta en revisión: {$motivo}");
         });
     }
 
-    public function aprobar(Calibracion $calibracion, User $revisor): void
+    public function aprobar(Calibracion $calibracion, User $revisor): Certificado
     {
         $this->exigirQueLaRevise($calibracion, $revisor);
 
-        DB::transaction(function () use ($calibracion, $revisor) {
+        return DB::transaction(function () use ($calibracion, $revisor) {
             $calibracion->update([
                 'estado' => EstadoCalibracion::Aprobada,
                 'aprobador_id' => $revisor->getKey(),
                 'aprobada_at' => now(),
             ]);
 
-            $this->flujo->porCalibracion($calibracion->item, EstadoOrden::ListoParaEntrega, $revisor, 'Calibración aprobada en revisión técnica.');
+            $this->certificados->moverInstrumento($calibracion->item, EstadoOrden::ListoParaEntrega, $revisor, 'Calibración aprobada en revisión técnica.', publico: true);
+
+            return $this->certificados->emitir($calibracion, $revisor);
         });
+    }
+
+    /** Fecha + intervalo de calibración del instrumento, si lo tiene. */
+    public static function proximaSugerida(ItemOrden $item, Carbon $fecha): ?Carbon
+    {
+        $meses = $item->instrumento?->intervalo_calibracion_meses;
+
+        return $meses ? $fecha->copy()->addMonthsNoOverflow($meses) : null;
     }
 
     /**

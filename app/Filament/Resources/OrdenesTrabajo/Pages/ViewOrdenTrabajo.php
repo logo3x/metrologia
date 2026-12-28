@@ -5,8 +5,11 @@ namespace App\Filament\Resources\OrdenesTrabajo\Pages;
 use App\Actions\Ordenes\GuardarRecepcion;
 use App\Enums\EstadoCotizacion;
 use App\Enums\EstadoFacturacion;
+use App\Filament\Resources\Certificados\CertificadoResource;
 use App\Filament\Resources\OrdenesTrabajo\OrdenTrabajoResource;
+use App\Models\Certificado;
 use App\Models\OrdenTrabajo;
+use App\Services\Certificados\Etiquetas;
 use App\Services\Ordenes\FlujoDeEstados;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -37,6 +40,19 @@ class ViewOrdenTrabajo extends ViewRecord
                 ->color('gray')
                 ->url(fn (OrdenTrabajo $record) => route('filament.admin.ordenes.acta', $record))
                 ->openUrlInNewTab(),
+            Action::make('etiquetas')
+                ->label('Etiquetas')
+                ->icon(Heroicon::OutlinedQrCode)
+                ->color('gray')
+                ->visible(fn (OrdenTrabajo $record) => CertificadoResource::canViewAny() && Certificado::query()->emitidos()
+                    ->whereHas('calibracion.item', fn ($q) => $q->where('orden_trabajo_id', $record->getKey()))->exists())
+                ->modalHeading('Etiquetas de la orden')
+                ->modalDescription('Una etiqueta por cada certificado emitido de esta orden.')
+                ->schema([
+                    Select::make('tamano')->label('Tamaño')->options(Etiquetas::opciones())->default(Etiquetas::porDefecto())->required()->native(false),
+                ])
+                ->modalSubmitActionLabel('Abrir etiquetas')
+                ->action(fn (array $data, OrdenTrabajo $record) => $this->redirect(route('filament.admin.ordenes.etiquetas', [$record, $data['tamano']]))),
             EditAction::make()->label('Corregir recepción'),
             ActionGroup::make([
                 $this->documentoAction('cotizacion', 'Cotización', 'estado_cotizacion', 'archivo_cotizacion', EstadoCotizacion::class),

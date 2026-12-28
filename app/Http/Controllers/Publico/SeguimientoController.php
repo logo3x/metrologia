@@ -60,7 +60,7 @@ class SeguimientoController extends Controller
             return redirect()->route('seguimiento')->withErrors(['codigo' => 'Para ver la orden, consulte otra vez con su documento o correo.']);
         }
 
-        $orden->load(['cliente', 'items.instrumento', 'historial' => fn ($q) => $q->where('publico', true)]);
+        $orden->load(['cliente', 'items.instrumento', 'items.calibracion.certificado', 'historial' => fn ($q) => $q->where('publico', true)]);
 
         // Fecha en que la orden llegó a cada paso (la primera vez).
         $fechas = $orden->historial

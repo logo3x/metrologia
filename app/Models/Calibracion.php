@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoCalibracion;
+use App\Enums\EstadoCertificado;
 use App\Enums\ResultadoCalibracion;
 use App\Models\Concerns\RegistraActividad;
 use Database\Factories\CalibracionFactory;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Registro de calibración de un instrumento de una OT (RF-08). Lo hace un
@@ -24,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable([
     'item_orden_id', 'metrologo_id', 'aprobador_id', 'estado', 'procedimiento', 'temperatura_ambiente',
     'humedad_relativa', 'unidad', 'puntos', 'resultado', 'hoja_calculo', 'observaciones',
-    'fecha_calibracion', 'enviada_revision_at', 'aprobada_at', 'motivo_devolucion',
+    'fecha_calibracion', 'proxima_calibracion', 'enviada_revision_at', 'aprobada_at', 'motivo_devolucion',
 ])]
 class Calibracion extends Model
 {
@@ -42,9 +45,21 @@ class Calibracion extends Model
             'temperatura_ambiente' => 'decimal:2',
             'humedad_relativa' => 'decimal:2',
             'fecha_calibracion' => 'date',
+            'proxima_calibracion' => 'date',
             'enviada_revision_at' => 'datetime',
             'aprobada_at' => 'datetime',
         ];
+    }
+
+    public function certificados(): HasMany
+    {
+        return $this->hasMany(Certificado::class);
+    }
+
+    /** El certificado emitido (no anulado) de esta calibración, si lo hay. */
+    public function certificado(): HasOne
+    {
+        return $this->hasOne(Certificado::class)->ofMany(['id' => 'max'], fn ($q) => $q->where('estado', EstadoCertificado::Emitido->value));
     }
 
     public function item(): BelongsTo

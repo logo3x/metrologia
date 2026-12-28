@@ -85,6 +85,14 @@
                     </span>
                 </div>
 
+                @if ($certificado = $item->calibracion?->certificado)
+                    <a href="{{ route('verificacion.ver', $certificado->codigo_verificacion) }}"
+                       class="mt-3 flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-800 ring-1 ring-green-200 hover:bg-green-100">
+                        <span>Certificado {{ $certificado->numero }} listo</span>
+                        <span aria-hidden="true">Ver →</span>
+                    </a>
+                @endif
+
                 @if ($fotos[$item->getKey()]->isNotEmpty())
                     <div class="mt-3 grid grid-cols-3 gap-2">
                         @foreach ($fotos[$item->getKey()] as $url)

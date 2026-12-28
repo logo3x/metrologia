@@ -39,7 +39,7 @@ class ActaDeRecepcion
             ]),
             'logoProtexa' => $this->archivoComoDatos(public_path('images/logo-protexa.png')),
             'logoConfipetrol' => $this->archivoComoDatos(public_path('images/logo-confipetrol.png')),
-        ])->setPaper('letter');
+        ])->setPaper('letter')->setOption('isFontSubsettingEnabled', true);
     }
 
     /** La foto reducida, como data URI (DomPDF no lee archivos privados por URL). */

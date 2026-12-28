@@ -38,6 +38,14 @@ class CalibracionForm
                         TextInput::make('humedad_relativa')->label('Humedad relativa (%)')->numeric()->step(0.01)->minValue(0)->maxValue(100),
                         TextInput::make('unidad')->label('Unidad de medida')->maxLength(30),
                         TextInput::make('procedimiento')->label('Procedimiento')->placeholder('PR-MET-001')->maxLength(150)->columnSpan(2),
+                        DatePicker::make('proxima_calibracion')
+                            ->label('Próxima calibración (sugerida)')
+                            ->after('fecha_calibracion')
+                            ->validationMessages(['after' => 'Debe ser posterior a la fecha de calibración.'])
+                            ->helperText(fn (Calibracion $record) => $record->item->instrumento->intervalo_calibracion_meses
+                                ? "Intervalo del equipo: {$record->item->instrumento->intervalo_calibracion_meses} meses. Opcional; sin fecha no hay avisos de vencimiento."
+                                : 'Opcional. Con fecha, el cliente recibe avisos 30 y 15 días antes.')
+                            ->columnSpan(2),
                         Select::make('patrones')
                             ->label('Patrones usados')
                             ->multiple()

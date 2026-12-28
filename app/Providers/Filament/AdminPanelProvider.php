@@ -6,6 +6,8 @@ use App\Enums\GrupoMenu;
 use App\Filament\Pages\Auth\CambiarContrasena;
 use App\Filament\Pages\Auth\Login;
 use App\Http\Controllers\Calibraciones\HojaDeCalculoController;
+use App\Http\Controllers\Certificados\CertificadoPdfController;
+use App\Http\Controllers\Certificados\EtiquetaController;
 use App\Http\Controllers\Ordenes\ActaRecepcionController;
 use App\Http\Controllers\Ordenes\DocumentoOrdenController;
 use App\Http\Middleware\AutenticaPanel;
@@ -116,6 +118,11 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('/ordenes-trabajo/{orden}/{tipo}/descargar', DocumentoOrdenController::class)
                     ->whereIn('tipo', array_keys(DocumentoOrdenController::TIPOS))->name('ordenes.documento');
                 Route::get('/calibraciones/{calibracion}/hoja/descargar', HojaDeCalculoController::class)->name('calibraciones.hoja');
+                Route::get('/certificados/{certificado}/pdf', CertificadoPdfController::class)->name('certificados.pdf');
+                Route::get('/certificados/{certificado}/etiqueta/{tamano}', [EtiquetaController::class, 'certificado'])
+                    ->whereIn('tamano', array_keys(config('laboratorio.etiquetas')))->name('certificados.etiqueta');
+                Route::get('/ordenes-trabajo/{orden}/etiquetas/{tamano}', [EtiquetaController::class, 'orden'])
+                    ->whereIn('tamano', array_keys(config('laboratorio.etiquetas')))->name('ordenes.etiquetas');
             })
             ->userMenuItems([
                 Action::make('cambiar-contrasena')

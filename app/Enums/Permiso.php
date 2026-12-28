@@ -38,6 +38,9 @@ enum Permiso: string
     case RegistrarCalibraciones = 'registrar calibraciones';
     case AprobarCalibraciones = 'aprobar calibraciones';
 
+    case VerCertificados = 'ver certificados';
+    case AnularCertificados = 'anular certificados';
+
     /**
      * Qué roles tienen cada permiso. super_admin los tiene todos, además de
      * pasar cualquier comprobación por `Gate::before`.
@@ -82,6 +85,10 @@ enum Permiso: string
             // servicio de calibraciones, también para el superadministrador).
             self::RegistrarCalibraciones->value => [$s, $m, $d],
             self::AprobarCalibraciones->value => [$s, $d],
+            // Ver, descargar e imprimir etiquetas (recepción entrega los equipos).
+            self::VerCertificados->value => [$s, $a, $r, $m, $d],
+            // Anular es una decisión técnica: la toma el director técnico.
+            self::AnularCertificados->value => [$s, $d],
         ];
     }
 }

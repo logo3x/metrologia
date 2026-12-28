@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Calibraciones\Pages;
 
 use App\Filament\Resources\Calibraciones\CalibracionResource;
+use App\Filament\Resources\Certificados\CertificadoResource;
 use App\Models\Calibracion;
 use App\Services\Calibraciones\Calibraciones;
 use Filament\Actions\Action;
@@ -42,11 +43,17 @@ class ViewCalibracion extends ViewRecord
                 ->color('success')
                 ->authorize('revisar')
                 ->requiresConfirmation()
-                ->modalDescription('Queda aprobada con su nombre, fecha y hora, y ya no se puede modificar. El instrumento pasa a «Listo para entrega».')
+                ->modalDescription('Queda aprobada con su nombre, fecha y hora, y ya no se puede modificar. Se emite el certificado con su firma y el instrumento pasa a «Listo para entrega».')
                 ->action(function (Calibracion $record): void {
-                    app(Calibraciones::class)->aprobar($record, auth()->user());
-                    Notification::make()->title('Calibración aprobada')->success()->send();
+                    $certificado = app(Calibraciones::class)->aprobar($record, auth()->user());
+                    Notification::make()->title("Calibración aprobada. Certificado {$certificado->numero} emitido")->success()->send();
+                    $this->redirect(CertificadoResource::getUrl('view', ['record' => $certificado]));
                 }),
+            Action::make('certificado')
+                ->label('Ver certificado')
+                ->icon(Heroicon::OutlinedDocumentCheck)
+                ->visible(fn (Calibracion $record) => $record->certificado !== null && CertificadoResource::canViewAny())
+                ->url(fn (Calibracion $record) => CertificadoResource::getUrl('view', ['record' => $record->certificado])),
         ];
     }
 }

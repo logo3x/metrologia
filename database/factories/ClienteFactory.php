@@ -18,7 +18,7 @@ class ClienteFactory extends Factory
             'tipo_documento' => TipoDocumento::Nit,
             'numero_documento' => (string) fake()->unique()->numberBetween(800000000, 999999999),
             'email' => fake()->companyEmail(),
-            'telefono' => fake()->phoneNumber(),
+            'telefono' => fake()->numerify('3#########'),
             'ciudad' => 'Barrancabermeja',
             'activo' => true,
         ];

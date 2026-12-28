@@ -30,6 +30,7 @@ use Spatie\Permission\Traits\HasRoles;
     'activo',
     'debe_cambiar_contrasena',
     'recibe_copia_semanal',
+    'firma',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser

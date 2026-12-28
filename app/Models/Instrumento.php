@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoCertificado;
+use App\Enums\VigenciaCalibracion;
 use App\Models\Concerns\RegistraActividad;
 use Database\Factories\InstrumentoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
@@ -82,6 +85,23 @@ class Instrumento extends Model
             $this->numero_serie ? 'S/N '.$this->numero_serie : null,
             $this->tag ? 'TAG '.$this->tag : null,
         ])->filter()->implode(' · ');
+    }
+
+    public function certificados(): HasMany
+    {
+        return $this->hasMany(Certificado::class);
+    }
+
+    /** El último certificado emitido (no anulado): de él sale la próxima calibración. */
+    public function certificadoVigente(): HasOne
+    {
+        return $this->hasOne(Certificado::class)->ofMany(['emitido_at' => 'max', 'id' => 'max'], fn ($q) => $q->where('estado', EstadoCertificado::Emitido->value));
+    }
+
+    /** Semáforo de la calibración del equipo. */
+    public function vigenciaCalibracion(): VigenciaCalibracion
+    {
+        return $this->certificadoVigente?->vigencia() ?? VigenciaCalibracion::SinCertificado;
     }
 
     /** Ya pasó por el laboratorio: no se borra, se desactiva. */

@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Auth\ProveedorPorIdentificador;
 use App\Mail\Transport\MicrosoftGraphTransport;
 use App\Models\Calibracion;
+use App\Models\Certificado;
 use App\Models\User;
 use App\Policies\CalibracionPolicy;
+use App\Policies\CertificadoPolicy;
 use App\Services\Seguridad\RegistroDeAccesos;
 use App\Services\Sistema\SeguimientoDelProgramador;
 use Illuminate\Auth\Events\PasswordReset;
@@ -33,15 +35,22 @@ class AppServiceProvider extends ServiceProvider
     {
         // El superadministrador pasa cualquier comprobación de permisos. Se
         // devuelve null (no false) para que el resto siga por las políticas.
-        // Excepción: la separación de funciones en las calibraciones (quien
-        // calibra no revisa, nadie edita lo ajeno ni borra) la decide la
-        // política también para él.
+        // Excepciones: la separación de funciones en las calibraciones (quien
+        // calibra no revisa, nadie edita lo ajeno ni borra) y la inmutabilidad
+        // de los certificados las decide la política también para él.
         Gate::before(function (User $user, string $habilidad, array $argumentos): ?bool {
             if (! $user->esSuperAdmin()) {
                 return null;
             }
 
-            if (($argumentos[0] ?? null) instanceof Calibracion && in_array($habilidad, CalibracionPolicy::SIN_EXCEPCIONES, true)) {
+            $modelo = $argumentos[0] ?? null;
+
+            if ($modelo instanceof Calibracion && in_array($habilidad, CalibracionPolicy::SIN_EXCEPCIONES, true)) {
+                return null;
+            }
+
+            // Un certificado emitido no se edita ni se borra: solo se anula.
+            if (in_array($habilidad, CertificadoPolicy::SIN_EXCEPCIONES, true) && ($modelo instanceof Certificado || $modelo === Certificado::class)) {
                 return null;
             }
 
@@ -61,6 +70,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('seguimiento', fn (Request $request) => [
             Limit::perMinute(10)->by($request->ip()),
             Limit::perHour(50)->by($request->ip()),
+        ]);
+
+        // Verificación pública de certificados: se escanean en campo, pero
+        // el código es corto y no se debe poder recorrer.
+        RateLimiter::for('verificacion', fn (Request $request) => [
+            Limit::perMinute(30)->by($request->ip()),
+            Limit::perHour(200)->by($request->ip()),
         ]);
 
         // Correo por Microsoft Graph (MAIL_MAILER=graph).

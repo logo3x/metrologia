@@ -48,7 +48,7 @@ class InstrumentoResource extends RecursoBase
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->delAlcanceDe(auth()->user())->with(['cliente', 'magnitud', 'contrato', 'campo']);
+        return parent::getEloquentQuery()->delAlcanceDe(auth()->user())->with(['cliente', 'magnitud', 'contrato', 'campo', 'certificadoVigente']);
     }
 
     public static function getGloballySearchableAttributes(): array

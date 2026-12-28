@@ -23,6 +23,10 @@
     </main>
 
     <footer class="mx-auto max-w-2xl px-4 pb-8 text-center text-xs text-slate-500">
+        <nav class="mb-2 space-x-3">
+            <a href="{{ route('seguimiento') }}" class="underline hover:text-marca">Seguimiento de órdenes</a>
+            <a href="{{ route('verificacion') }}" class="underline hover:text-marca">Verificar un certificado</a>
+        </nav>
         {{ config('app.name') }} · Barrancabermeja
     </footer>
 </body>

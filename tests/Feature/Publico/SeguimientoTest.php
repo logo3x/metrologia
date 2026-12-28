@@ -111,3 +111,13 @@ it('sirve las fotos solo con firma válida y la orden abierta en la sesión', fu
     abrirOrden($this, $this->orden);
     $this->get($firmada)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 });
+
+it('enlaza el certificado de cada instrumento cuando ya está emitido', function () {
+    ['certificado' => $certificado, 'orden' => $orden] = emitirCertificadoDePrueba();
+    abrirOrden($this, $orden);
+
+    $this->get(route('seguimiento.orden', $orden->codigo))
+        ->assertOk()
+        ->assertSee("Certificado {$certificado->numero} listo")
+        ->assertSee(route('verificacion.ver', $certificado->codigo_verificacion));
+});

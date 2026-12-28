@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Calibraciones\Schemas;
 
+use App\Filament\Resources\Certificados\CertificadoResource;
 use App\Filament\Resources\OrdenesTrabajo\OrdenTrabajoResource;
 use App\Models\Calibracion;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -38,6 +39,9 @@ class CalibracionInfolist
                         TextEntry::make('metrologo.name')->label('Calibró'),
                         TextEntry::make('aprobador.name')->label('Aprobó')->placeholder('Pendiente')
                             ->helperText(fn (Calibracion $record) => $record->aprobada_at?->format('d/m/Y H:i')),
+                        TextEntry::make('certificado.numero')->label('Certificado')->fontFamily('mono')
+                            ->visible(fn (Calibracion $record) => $record->certificado !== null)
+                            ->url(fn (Calibracion $record) => $record->certificado ? CertificadoResource::getUrl('view', ['record' => $record->certificado]) : null),
                         TextEntry::make('motivo_devolucion')->label('Motivo de la devolución')->color('danger')
                             ->visible(fn (Calibracion $record) => filled($record->motivo_devolucion)),
                     ]),
@@ -46,6 +50,7 @@ class CalibracionInfolist
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('fecha_calibracion')->label('Fecha')->date('d/m/Y'),
+                        TextEntry::make('proxima_calibracion')->label('Próxima calibración')->date('d/m/Y')->placeholder('Sin fecha sugerida'),
                         TextEntry::make('temperatura_ambiente')->label('Temperatura')->suffix(' °C')->placeholder('—'),
                         TextEntry::make('humedad_relativa')->label('Humedad relativa')->suffix(' %')->placeholder('—'),
                         TextEntry::make('procedimiento')->placeholder('—'),

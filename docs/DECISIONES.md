@@ -174,6 +174,46 @@ roles (RF-09).
 - Cada etiqueta lleva QR, URL corta, código de verificación (`VER-XXXXX`),
   fecha de calibración, próxima fecha (si aplica) y número de certificado.
 
+### Fase 3: certificados, etiquetas, verificación y vencimientos
+
+- El certificado se emite al aprobar la calibración, en la misma operación:
+  número `CERT-AAAA-NNNNN` (consecutivo por año), código `VER-XXXXX` sin
+  caracteres que se confunden (0/O, 1/I/L), QR, firma de quien aprobó y
+  huella SHA-256 del PDF. El PDF se guarda tal como se emitió y siempre se
+  entrega ese archivo; la ficha del panel comprueba que siga íntegro.
+- La firma es la imagen que cada director sube en «Mi firma». Si no la ha
+  subido, el certificado sale con su nombre y la leyenda de firma
+  electrónica, sin imagen.
+- Un certificado no se modifica ni se borra (tampoco el superadministrador).
+  Lo anula el director técnico con motivo, y elige qué sigue: devolver la
+  calibración al metrólogo para corregirla, emitir otro igual (p. ej. tras
+  corregir los datos del cliente) o solo anular. El nuevo dice a cuál
+  reemplaza. Si el equipo ya se entregó, no vuelve a estados de laboratorio.
+- La próxima calibración es opcional: la propone el metrólogo (se sugiere
+  con el intervalo del equipo) y es la vigencia del certificado.
+- Verificación pública en `/v` (URL corta de la etiqueta) y `/v/{código}`
+  (QR): vigente, por vencer, vencido o anulado; marca, modelo, serie y TAG
+  para comparar con el equipo; copia del PDF (no de los anulados) y huella.
+  Límite de 30 consultas por minuto y 200 por hora por IP.
+- Etiquetas en PDF del tamaño exacto: pequeña 40×20, mediana 50×25 y grande
+  70×40 mm (`config/laboratorio.php` y `.env`). Se imprimen por certificado
+  o todas las de una OT.
+- Alertas de vencimiento de la calibración de los equipos (RF-13): todos los
+  días a las 07:00 (`certificados:avisar-vencimientos`), 30 y 15 días antes y
+  el día que vence (configurable con `LAB_AVISOS_VENCIMIENTO`). Un correo por
+  destinatario (contacto de la OT o correo del cliente) con todos sus
+  equipos, y aviso en el panel a recepción y administración. Cada umbral se
+  avisa una sola vez (`avisos_vencimiento`); si un día no corre, se envía el
+  más urgente y los anteriores quedan marcados. Solo cuenta el último
+  certificado de cada equipo activo; no se avisa de vencidos hace más de 30
+  días.
+- Semáforo de calibración en el listado de instrumentos (con filtro), en los
+  certificados y en un cuadro del inicio con los que vencen en 30 días.
+- El seguimiento público enlaza el certificado de cada instrumento cuando ya
+  está emitido.
+- Plantilla del certificado de demostración: se reemplaza cuando llegue la
+  oficial (con número ONAC, si aplica).
+
 ## Copias, correo y tareas programadas
 
 - Copias con spatie/laravel-backup en el disco `local`
