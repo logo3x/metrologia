@@ -38,3 +38,6 @@ Thumbs.db
 /value
 /tipo_documento
 /[0-9]*
+/$*
+/new
+/user
