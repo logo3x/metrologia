@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Instrumentos\Tables;
 
-use App\Enums\VigenciaCalibracion;
 use App\Filament\Resources\Certificados\CertificadoResource;
 use App\Models\Instrumento;
 use Filament\Actions\DeleteAction;
@@ -50,27 +49,8 @@ class InstrumentosTable
                 TernaryFilter::make('activo'),
                 SelectFilter::make('calibracion')
                     ->label('Calibración')
-                    ->options([
-                        'por_vencer' => 'Vence en 30 días',
-                        'vencida' => 'Vencida',
-                        'vigente' => 'Vigente',
-                        'sin_certificado' => 'Sin certificado',
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        $ultimo = fn (Builder $q) => $q->emitidos()->ultimoDelEquipo();
-
-                        return match ($data['value'] ?? null) {
-                            'por_vencer' => $query->whereHas('certificados', fn (Builder $q) => $ultimo($q)
-                                ->whereDate('vigente_hasta', '>=', today())
-                                ->whereDate('vigente_hasta', '<=', today()->addDays(VigenciaCalibracion::DIAS_POR_VENCER))),
-                            'vencida' => $query->whereHas('certificados', fn (Builder $q) => $ultimo($q)->whereDate('vigente_hasta', '<', today())),
-                            'vigente' => $query->whereHas('certificados', fn (Builder $q) => $ultimo($q)->where(fn (Builder $v) => $v
-                                ->whereNull('vigente_hasta')
-                                ->orWhereDate('vigente_hasta', '>', today()->addDays(VigenciaCalibracion::DIAS_POR_VENCER)))),
-                            'sin_certificado' => $query->whereDoesntHave('certificados', fn (Builder $q) => $q->emitidos()),
-                            default => $query,
-                        };
-                    }),
+                    ->options(Instrumento::FILTRO_VIGENCIA)
+                    ->query(fn (Builder $query, array $data): Builder => $query->conVigencia($data['value'] ?? null)),
             ])
             ->recordActions([
                 EditAction::make(),

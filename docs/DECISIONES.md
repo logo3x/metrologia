@@ -162,8 +162,8 @@ roles (RF-09).
   sin cambiar el flujo. Ver pendientes.
 - Un certificado aprobado no se edita: para corregirlo se anula y se emite una
   versión nueva que referencia a la anterior.
-- Por ahora la plantilla es de demostración, con todos los elementos de
-  seguridad.
+- La plantilla del certificado es la de la fase 4 (ISO/IEC 17025 §7.8, con
+  ONAC configurable). Si calidad tiene un formato propio, se ajusta el diseño.
 
 ## Etiquetas
 
@@ -211,8 +211,72 @@ roles (RF-09).
   certificados y en un cuadro del inicio con los que vencen en 30 días.
 - El seguimiento público enlaza el certificado de cada instrumento cuando ya
   está emitido.
-- Plantilla del certificado de demostración: se reemplaza cuando llegue la
-  oficial (con número ONAC, si aplica).
+- La plantilla de demostración se reemplazó en la fase 4.
+
+### Fase 4: hojas de cálculo, certificado oficial, URL corta, portal, campo y despliegue
+
+- Cada magnitud define su hoja de cálculo:
+  - **Comparación**: lecturas contra la referencia.
+  - **Histéresis**: lecturas subiendo y bajando; por defecto presión y par
+    torsional.
+- Cada magnitud define también cuántas lecturas se sugieren por punto (hasta
+  5), su procedimiento y si está en el alcance acreditado por ONAC.
+- El servidor calcula, por punto, el presupuesto de incertidumbre según la
+  GUM:
+  - repetibilidad s/√n (con la serie de mayor dispersión);
+  - resolución d/√12;
+  - patrón U/k (se puede indicar por punto);
+  - histéresis h/√12;
+  - contribuciones adicionales, absolutas o relativas a la referencia (%).
+- Con esas contribuciones obtiene la incertidumbre combinada y la expandida
+  U = k·uc (k = 2 por defecto). U se redondea hacia arriba a 2 cifras
+  significativas.
+- Regla de decisión ILAC-G8 con banda de guarda igual a U:
+  - **conforme** si |E| + U ≤ EMP;
+  - **no conforme** si |E| > EMP;
+  - en otro caso, **zona de guarda** (no se declara).
+- Con EMP, el resultado global lo da la regla. Declarar conforme o no
+  conforme sin EMP no se permite.
+- El certificado sigue la ISO/IEC 17025 §7.8:
+  - cliente, ítem y su estado al recibirlo, fechas, lugar, método y
+    condiciones;
+  - trazabilidad al SI, resultados redondeados a los decimales de U y nota
+    GUM;
+  - declaración con la regla de decisión, firmas y QR, en una sola página.
+- Sello y declaración ONAC solo si hay número (`LAB_ONAC_NUMERO`) y la
+  magnitud está acreditada; si no, dice que no está en el alcance.
+- URL corta propia, sin servicios externos:
+  - `/s/{código OT}` para el seguimiento;
+  - `/v` y `/v/{código}` para la verificación;
+  - `/e/{código}` para enlaces que crea el administrador, con QR, vencimiento
+    y conteo de visitas.
+- El dominio impreso es `LAB_URL_CORTA`, o el de `APP_URL` si está vacío.
+- Límite de los enlaces cortos: 60 consultas por minuto y 600 por hora por
+  IP.
+- Un enlace solo se puede borrar si nunca se visitó; si no, se desactiva.
+- Portal B2B `/portal` (RF-14), solo lectura y limitado al alcance del
+  usuario:
+  - inicio con resumen y equipos por vencer;
+  - «Mis equipos» con semáforo, filtros e historial de certificados;
+  - certificados y órdenes (solo comentarios públicos).
+- Descarga en ZIP (PDF más `indice.csv`): hasta 25 certificados se entregan
+  al momento. Si son más, se preparan en la cola y llega un aviso con el
+  enlace, que vale 24 horas y es solo para quien lo pidió.
+- Un certificado anulado no se descarga (410).
+- Modo campo (RF-15): `/admin/campo`, una página ligera instalable (PWA) que
+  funciona sin conexión:
+  - descarga al dispositivo (IndexedDB) las calibraciones abiertas del
+    metrólogo, los instrumentos asignados y los de órdenes en sitio sin
+    asignar, hasta 100;
+  - descarga también los patrones.
+- Las capturas se guardan en el dispositivo por usuario y se sincronizan al
+  volver la señal, con las mismas reglas del panel. Cada captura lleva:
+  - un UUID, para que no se aplique dos veces;
+  - la versión descargada. Si la calibración cambió en el servidor, queda en
+    conflicto y el metrólogo decide si sobrescribe.
+- Enviar a revisión se hace en el panel.
+- Despliegue en IIS: `public/web.config` y `docs/DESPLIEGUE.md`. HTTPS es
+  obligatorio para el modo campo.
 
 ## Copias, correo y tareas programadas
 
@@ -247,12 +311,17 @@ roles (RF-09).
 
 ## Pendientes (los entrega el usuario)
 
-- [ ] Magnitudes que calibra el laboratorio.
-- [ ] Hojas de cálculo por magnitud y cómo se calculan los resultados (error,
-      repetibilidad, incertidumbre).
-- [ ] Plantilla real del certificado y número de acreditación ONAC, si existe.
+- [x] Magnitudes y hojas de cálculo: resuelto en la fase 4 (comparación o
+      histéresis, presupuesto GUM y regla ILAC-G8). Falta que el laboratorio
+      confirme las magnitudes, procedimientos y EMP reales.
+- [x] Plantilla del certificado: resuelta en la fase 4.
+- [ ] Número de acreditación ONAC (`LAB_ONAC_NUMERO`), símbolo autorizado y
+      qué magnitudes están acreditadas.
+- [ ] Datos del laboratorio para el certificado (`LAB_*`) y código del formato
+      en el sistema de gestión.
 - [ ] Confirmar si basta la firma electrónica o se requiere firma digital
       certificada (consultar con calidad o con el organismo acreditador).
-- [ ] Dominio No-IP `*.sytes.net` para la URL corta y `APP_URL`.
+- [ ] Dominio No-IP `*.sytes.net` para `APP_URL` y `LAB_URL_CORTA` (la URL
+      corta ya es propia), con certificado TLS.
 - [ ] Credenciales de Azure (inicio de sesión) y de Microsoft Graph (correo).
 - [ ] Dominio de correo exacto de Confipetrol para `AZURE_DOMINIO_PERMITIDO`.

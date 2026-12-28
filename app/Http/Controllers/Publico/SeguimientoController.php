@@ -33,6 +33,12 @@ class SeguimientoController extends Controller
         return view('publico.seguimiento.formulario');
     }
 
+    /** URL corta impresa (/s/{código}): abre el formulario con el código puesto. */
+    public function corto(string $codigo): RedirectResponse
+    {
+        return redirect()->route('seguimiento', ['codigo' => mb_strtoupper($codigo)]);
+    }
+
     public function consultar(Request $request): RedirectResponse
     {
         $datos = $request->validate([

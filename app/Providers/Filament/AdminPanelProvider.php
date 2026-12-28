@@ -3,9 +3,11 @@
 namespace App\Providers\Filament;
 
 use App\Enums\GrupoMenu;
+use App\Enums\Permiso;
 use App\Filament\Pages\Auth\CambiarContrasena;
 use App\Filament\Pages\Auth\Login;
 use App\Http\Controllers\Calibraciones\HojaDeCalculoController;
+use App\Http\Controllers\Campo\CampoController;
 use App\Http\Controllers\Certificados\CertificadoPdfController;
 use App\Http\Controllers\Certificados\EtiquetaController;
 use App\Http\Controllers\Ordenes\ActaRecepcionController;
@@ -92,6 +94,7 @@ class AdminPanelProvider extends PanelProvider
                 // con Microsoft deben cargarse como una petición normal.
                 '*/descargar*',
                 '*/auth/azure*',
+                '*/campo*',
             ])
             ->navigationGroups(GrupoMenu::class)
             ->databaseNotifications(
@@ -123,8 +126,17 @@ class AdminPanelProvider extends PanelProvider
                     ->whereIn('tamano', array_keys(config('laboratorio.etiquetas')))->name('certificados.etiqueta');
                 Route::get('/ordenes-trabajo/{orden}/etiquetas/{tamano}', [EtiquetaController::class, 'orden'])
                     ->whereIn('tamano', array_keys(config('laboratorio.etiquetas')))->name('ordenes.etiquetas');
+                // Modo campo sin conexión (PWA): pantalla, trabajo y sincronización.
+                Route::get('/campo', [CampoController::class, 'pagina'])->name('campo');
+                Route::get('/campo/datos', [CampoController::class, 'datos'])->name('campo.datos');
+                Route::post('/campo/sincronizar', [CampoController::class, 'sincronizar'])->name('campo.sincronizar');
             })
             ->userMenuItems([
+                Action::make('campo')
+                    ->label('Modo campo (sin conexión)')
+                    ->icon('heroicon-o-signal-slash')
+                    ->url(fn () => route('filament.admin.campo'))
+                    ->visible(fn () => (bool) auth()->user()?->can(Permiso::RegistrarCalibraciones->value)),
                 Action::make('cambiar-contrasena')
                     ->label('Cambiar contraseña')
                     ->icon('heroicon-o-key')

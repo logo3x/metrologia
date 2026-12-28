@@ -57,3 +57,8 @@ Schedule::command('patrones:avisar')
 Schedule::command('certificados:avisar-vencimientos')
     ->dailyAt('07:00')
     ->description('Avisar vencimientos de calibración de equipos');
+
+// Los ZIP de certificados del portal valen 24 horas.
+Schedule::command('portal:limpiar-paquetes')
+    ->hourly()
+    ->description('Borrar los ZIP viejos del portal');

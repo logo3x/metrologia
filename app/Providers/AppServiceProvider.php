@@ -79,6 +79,13 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(200)->by($request->ip()),
         ]);
 
+        // Enlaces cortos: holgado (un QR en un afiche lo escanea mucha gente
+        // desde la misma red), pero sin dejar barrer códigos al azar.
+        RateLimiter::for('enlaces', fn (Request $request) => [
+            Limit::perMinute(60)->by($request->ip()),
+            Limit::perHour(600)->by($request->ip()),
+        ]);
+
         // Correo por Microsoft Graph (MAIL_MAILER=graph).
         Mail::extend('graph', fn (array $config) => new MicrosoftGraphTransport(
             (string) ($config['tenant_id'] ?? ''),

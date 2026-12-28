@@ -104,6 +104,36 @@ class Instrumento extends Model
         return $this->certificadoVigente?->vigencia() ?? VigenciaCalibracion::SinCertificado;
     }
 
+    /** Opciones del filtro por semáforo de calibración. */
+    public const FILTRO_VIGENCIA = [
+        'por_vencer' => 'Vence en 30 días',
+        'vencida' => 'Vencida',
+        'vigente' => 'Vigente',
+        'sin_certificado' => 'Sin certificado',
+    ];
+
+    /**
+     * Por semáforo de su último certificado emitido: por_vencer, vencida,
+     * vigente o sin_certificado. Cualquier otro valor no filtra.
+     */
+    public function scopeConVigencia(Builder $consulta, ?string $estado): Builder
+    {
+        $ultimo = fn (Builder $q) => $q->emitidos()->ultimoDelEquipo();
+        $limite = today()->addDays(VigenciaCalibracion::DIAS_POR_VENCER);
+
+        return match ($estado) {
+            'por_vencer' => $consulta->whereHas('certificados', fn (Builder $q) => $ultimo($q)
+                ->whereDate('vigente_hasta', '>=', today())
+                ->whereDate('vigente_hasta', '<=', $limite)),
+            'vencida' => $consulta->whereHas('certificados', fn (Builder $q) => $ultimo($q)->whereDate('vigente_hasta', '<', today())),
+            'vigente' => $consulta->whereHas('certificados', fn (Builder $q) => $ultimo($q)->where(fn (Builder $v) => $v
+                ->whereNull('vigente_hasta')
+                ->orWhereDate('vigente_hasta', '>', $limite))),
+            'sin_certificado' => $consulta->whereDoesntHave('certificados', fn (Builder $q) => $q->emitidos()),
+            default => $consulta,
+        };
+    }
+
     /** Ya pasó por el laboratorio: no se borra, se desactiva. */
     public function estaEnUso(): bool
     {

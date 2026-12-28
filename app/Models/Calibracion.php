@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EstadoCalibracion;
 use App\Enums\EstadoCertificado;
 use App\Enums\ResultadoCalibracion;
+use App\Enums\TipoHojaCalculo;
 use App\Models\Concerns\RegistraActividad;
 use Database\Factories\CalibracionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,14 +21,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Registro de calibración de un instrumento de una OT (RF-08). Lo hace un
  * metrólogo y lo aprueba otra persona (RF-09). Aprobado, no se edita.
  *
- * Cada punto de `puntos`: referencia, lecturas (1 a 5), promedio, error,
- * desviación (repetibilidad), incertidumbre expandida y k.
+ * Cada punto de `puntos` lo calcula App\Services\Calibraciones\HojaDeCalculo:
+ * referencia, lecturas (y en descenso), promedio, error, repetibilidad,
+ * histéresis, contribuciones, u combinada, k, U y conformidad.
  */
 #[Table('calibraciones')]
 #[Fillable([
     'item_orden_id', 'metrologo_id', 'aprobador_id', 'estado', 'procedimiento', 'temperatura_ambiente',
     'humedad_relativa', 'unidad', 'puntos', 'resultado', 'hoja_calculo', 'observaciones',
     'fecha_calibracion', 'proxima_calibracion', 'enviada_revision_at', 'aprobada_at', 'motivo_devolucion',
+    'tipo_hoja', 'resolucion', 'incertidumbre_patron', 'k_patron', 'factor_cobertura', 'emp', 'contribuciones',
+    'sincronizada_campo',
 ])]
 class Calibracion extends Model
 {
@@ -41,7 +45,15 @@ class Calibracion extends Model
         return [
             'estado' => EstadoCalibracion::class,
             'resultado' => ResultadoCalibracion::class,
+            'tipo_hoja' => TipoHojaCalculo::class,
             'puntos' => 'array',
+            'contribuciones' => 'array',
+            'resolucion' => 'float',
+            'incertidumbre_patron' => 'float',
+            'k_patron' => 'float',
+            'factor_cobertura' => 'float',
+            'emp' => 'float',
+            'sincronizada_campo' => 'boolean',
             'temperatura_ambiente' => 'decimal:2',
             'humedad_relativa' => 'decimal:2',
             'fecha_calibracion' => 'date',

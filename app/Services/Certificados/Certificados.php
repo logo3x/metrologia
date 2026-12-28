@@ -9,7 +9,9 @@ use App\Enums\Permiso;
 use App\Models\Calibracion;
 use App\Models\Certificado;
 use App\Models\ItemOrden;
+use App\Models\Magnitud;
 use App\Models\User;
+use App\Services\EnlacesCortos\EnlacesCortos;
 use App\Services\Ordenes\Consecutivos;
 use App\Services\Ordenes\FlujoDeEstados;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -192,16 +194,10 @@ class Certificados
         return route('verificacion.ver', ['codigo' => $codigo]);
     }
 
-    /** URL corta para escribir a mano (sin https://). */
+    /** URL corta para escribir a mano (sin https://): «metrologia.sytes.net/v». */
     public static function urlCorta(): string
     {
-        $configurada = config('laboratorio.url_corta');
-
-        if (filled($configurada)) {
-            return (string) preg_replace('#^https?://#', '', rtrim((string) $configurada, '/'));
-        }
-
-        return (string) preg_replace('#^https?://#', '', rtrim(route('verificacion'), '/'));
+        return EnlacesCortos::verificacion();
     }
 
     private function generarPdf(Certificado $certificado): string
@@ -226,6 +222,14 @@ class Certificados
             'urlCorta' => self::urlCorta(),
             'logoProtexa' => self::archivoComoDatos(public_path('images/logo-protexa.png')),
             'logoConfipetrol' => self::archivoComoDatos(public_path('images/logo-confipetrol.png')),
+            'laboratorio' => [
+                'nombre' => (string) config('laboratorio.nombre'),
+                'direccion' => (string) config('laboratorio.direccion'),
+                'telefono' => config('laboratorio.telefono'),
+                'correo' => config('laboratorio.correo'),
+            ],
+            'acreditacion' => self::acreditacion($calibracion->item->instrumento->magnitud),
+            'formato' => config('laboratorio.certificado'),
         ])->setPaper('letter')->setOption('isFontSubsettingEnabled', true);
 
         // «Página X de Y»: el total solo se conoce después de componer el PDF.
@@ -234,6 +238,25 @@ class Certificados
         $dompdf->getCanvas()->page_text(522, 762, 'Página {PAGE_NUM} de {PAGE_COUNT}', $dompdf->getFontMetrics()->getFont('DejaVu Sans'), 6.8, [0.39, 0.45, 0.55]);
 
         return $pdf->output();
+    }
+
+    /**
+     * Qué declara el certificado sobre la acreditación ONAC: solo si el
+     * laboratorio tiene número y la magnitud está en el alcance.
+     *
+     * @return array{acreditado: bool, numero: ?string, norma: string, simbolo: ?string}
+     */
+    public static function acreditacion(?Magnitud $magnitud): array
+    {
+        $numero = filled(config('laboratorio.acreditacion.numero')) ? (string) config('laboratorio.acreditacion.numero') : null;
+        $acreditado = $numero !== null && (bool) $magnitud?->acreditada;
+
+        return [
+            'acreditado' => $acreditado,
+            'numero' => $numero,
+            'norma' => (string) config('laboratorio.acreditacion.norma', 'ISO/IEC 17025:2017'),
+            'simbolo' => $acreditado ? self::archivoComoDatos(public_path('images/simbolo-onac.png')) : null,
+        ];
     }
 
     private function imagenPrivada(?string $ruta): ?string

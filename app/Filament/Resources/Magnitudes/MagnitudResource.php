@@ -3,12 +3,15 @@
 namespace App\Filament\Resources\Magnitudes;
 
 use App\Enums\GrupoMenu;
+use App\Enums\TipoHojaCalculo;
 use App\Filament\Resources\Magnitudes\Pages\ManageMagnitudes;
 use App\Filament\Resources\RecursoBase;
 use App\Models\Magnitud;
+use App\Services\Calibraciones\HojaDeCalculo;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -19,7 +22,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use UnitEnum;
 
-/** Magnitudes que calibra el laboratorio. */
+/** Magnitudes que calibra el laboratorio y su hoja de cálculo. */
 class MagnitudResource extends RecursoBase
 {
     protected static ?string $model = Magnitud::class;
@@ -43,6 +46,23 @@ class MagnitudResource extends RecursoBase
         return $schema->components([
             TextInput::make('nombre')->required()->maxLength(100)->unique(ignoreRecord: true),
             TextInput::make('unidad')->label('Unidad habitual')->maxLength(30)->placeholder('psi, °C, g...'),
+            Radio::make('tipo_hoja')
+                ->label('Hoja de cálculo')
+                ->options(TipoHojaCalculo::class)
+                ->default(TipoHojaCalculo::Comparacion)
+                ->required(),
+            TextInput::make('lecturas_por_punto')
+                ->label('Lecturas por punto (sugeridas)')
+                ->helperText('En ascenso y descenso, por cada sentido.')
+                ->integer()
+                ->minValue(1)
+                ->maxValue(HojaDeCalculo::MAXIMO_LECTURAS)
+                ->default(3)
+                ->required(),
+            TextInput::make('procedimiento')->label('Procedimiento')->placeholder('PR-MET-001 Calibración de manómetros')->maxLength(150),
+            Toggle::make('acreditada')
+                ->label('En el alcance de la acreditación ONAC')
+                ->helperText('Solo los certificados de magnitudes acreditadas mencionan la acreditación (con el número configurado en LAB_ONAC_NUMERO).'),
             Toggle::make('activo')->default(true)->helperText('Las inactivas no se ofrecen al registrar instrumentos.'),
         ])->columns(1);
     }
@@ -54,6 +74,9 @@ class MagnitudResource extends RecursoBase
             ->columns([
                 TextColumn::make('nombre')->searchable()->sortable()->weight('medium'),
                 TextColumn::make('unidad'),
+                TextColumn::make('tipo_hoja')->label('Hoja')->badge()->color('gray'),
+                TextColumn::make('lecturas_por_punto')->label('Lecturas')->alignCenter(),
+                IconColumn::make('acreditada')->label('ONAC')->boolean()->alignCenter(),
                 TextColumn::make('instrumentos_count')->label('Instrumentos')->counts('instrumentos')->sortable()->alignCenter(),
                 IconColumn::make('activo')->boolean()->sortable(),
             ])

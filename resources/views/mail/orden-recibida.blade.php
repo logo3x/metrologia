@@ -9,7 +9,7 @@ Código de su orden: **{{ $orden->codigo }}**
 Con él puede ver en qué va cada equipo, sin crear cuenta.
 </x-mail::panel>
 
-<x-mail::button :url="route('seguimiento', ['codigo' => $orden->codigo])">
+<x-mail::button :url="route('seguimiento.corto', ['codigo' => $orden->codigo])">
 Ver el estado de mi orden
 </x-mail::button>
 
@@ -21,7 +21,7 @@ Ver el estado de mi orden
 @endforeach
 </x-mail::table>
 
-Para consultar le pediremos también el NIT o cédula del cliente, o este correo.
+Para consultar le pediremos también el NIT o cédula del cliente, o este correo. También puede escribir {{ \App\Services\EnlacesCortos\EnlacesCortos::seguimiento($orden->codigo) }} en el navegador.
 
 {{ config('app.name') }}
 </x-mail::message>

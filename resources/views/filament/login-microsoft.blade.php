@@ -11,3 +11,7 @@
         </x-filament::button>
     </div>
 @endif
+
+<p class="text-center text-sm text-gray-500 dark:text-gray-400">
+    ¿Es cliente del laboratorio? <x-filament::link :href="url('/portal')" size="sm">Ingrese al portal de clientes</x-filament::link>
+</p>

@@ -65,7 +65,10 @@ it('registra los datos y la envía a revisión desde la pantalla', function () {
             'humedad_relativa' => 50,
             'unidad' => 'psi',
             'patrones' => [$this->patron->id],
-            'puntos' => [['referencia' => 100, 'lecturas' => [['valor' => 100.2], ['valor' => 100.4]], 'incertidumbre' => 0.1, 'k' => 2]],
+            'resolucion' => 0.1,
+            'incertidumbre_patron' => 0.05,
+            'emp' => 1,
+            'puntos' => [['referencia' => 100, 'lecturas' => [['valor' => 100.2], ['valor' => 100.4]]]],
             'resultado' => 'conforme',
         ])
         ->call('save')
@@ -97,7 +100,7 @@ it('solo un revisor distinto al metrólogo ve aprobar y devolver', function () {
         'humedad_relativa' => 50,
         'patrones' => [$this->patron->id],
         'puntos' => [['referencia' => 1, 'lecturas' => [1]]],
-        'resultado' => 'conforme',
+        'resultado' => 'no_aplica',
     ]);
     $servicio->enviarARevision($calibracion->refresh(), $this->metrologo);
 

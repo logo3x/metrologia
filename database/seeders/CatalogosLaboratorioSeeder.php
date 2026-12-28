@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\TipoHojaCalculo;
 use App\Models\Magnitud;
 use App\Models\PuntoInspeccion;
 use Illuminate\Database\Seeder;
@@ -24,6 +25,9 @@ class CatalogosLaboratorioSeeder extends Seeder
         'Par torsional' => 'N·m',
     ];
 
+    /** Las que se miden subiendo y bajando (histéresis), con 2 lecturas por sentido. */
+    public const CON_HISTERESIS = ['Presión', 'Par torsional'];
+
     public const PUNTOS = [
         'Golpes o abolladuras',
         'Pantalla o carátula',
@@ -37,7 +41,14 @@ class CatalogosLaboratorioSeeder extends Seeder
     public function run(): void
     {
         foreach (self::MAGNITUDES as $nombre => $unidad) {
-            Magnitud::firstOrCreate(['nombre' => $nombre], ['unidad' => $unidad, 'activo' => true]);
+            $histeresis = in_array($nombre, self::CON_HISTERESIS, true);
+
+            Magnitud::firstOrCreate(['nombre' => $nombre], [
+                'unidad' => $unidad,
+                'tipo_hoja' => $histeresis ? TipoHojaCalculo::Histeresis : TipoHojaCalculo::Comparacion,
+                'lecturas_por_punto' => $histeresis ? 2 : 3,
+                'activo' => true,
+            ]);
         }
 
         foreach (self::PUNTOS as $orden => $nombre) {

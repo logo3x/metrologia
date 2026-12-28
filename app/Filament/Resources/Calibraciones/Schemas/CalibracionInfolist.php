@@ -7,6 +7,7 @@ use App\Filament\Resources\OrdenesTrabajo\OrdenTrabajoResource;
 use App\Models\Calibracion;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
@@ -65,23 +66,25 @@ class CalibracionInfolist
                                 TextEntry::make('pivot.vencimiento_al_usarlo')->label('Vencía')->date('d/m/Y'),
                             ]),
                     ]),
-                Section::make('Puntos de medición')
+                Section::make('Hoja de cálculo')
+                    ->description(fn (Calibracion $record) => $record->tipo_hoja?->getLabel())
+                    ->columns(6)
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('unidad')->label('Unidad')->placeholder('—'),
-                        RepeatableEntry::make('puntos')
+                        TextEntry::make('resolucion')->label('Resolución')->formatStateUsing($numero)->placeholder('—'),
+                        TextEntry::make('incertidumbre_patron')->label('U del patrón')->formatStateUsing($numero)->placeholder('—')
+                            ->helperText(fn (Calibracion $record) => 'k = '.$numero($record->k_patron)),
+                        TextEntry::make('factor_cobertura')->label('k del certificado')->formatStateUsing($numero),
+                        TextEntry::make('emp')->label('EMP')->formatStateUsing($numero)->placeholder('Sin declaración'),
+                        TextEntry::make('contribuciones')->label('Otras contribuciones')->placeholder('Ninguna')
+                            ->state(fn (Calibracion $record) => collect($record->contribuciones ?? [])
+                                ->map(fn (array $c) => $c['descripcion'].': '.$numero($c['valor']).(($c['relativa'] ?? false) ? ' %' : ''))
+                                ->implode(' · ') ?: null),
+                        ViewEntry::make('puntos')
                             ->hiddenLabel()
-                            ->columns(7)
-                            ->placeholder('Sin puntos registrados (ver hoja de cálculo)')
-                            ->schema([
-                                TextEntry::make('referencia')->formatStateUsing($numero),
-                                TextEntry::make('lecturas')->formatStateUsing(fn ($state) => collect((array) $state)->map($numero)->implode(' · ')),
-                                TextEntry::make('promedio')->formatStateUsing($numero),
-                                TextEntry::make('error')->formatStateUsing($numero),
-                                TextEntry::make('desviacion')->label('Repetibilidad (s)')->formatStateUsing($numero)->placeholder('—'),
-                                TextEntry::make('incertidumbre')->label('U expandida')->formatStateUsing($numero)->placeholder('—'),
-                                TextEntry::make('k')->formatStateUsing($numero)->placeholder('—'),
-                            ]),
+                            ->columnSpanFull()
+                            ->view('filament.calibraciones.puntos'),
                     ]),
                 Section::make('Resultado')
                     ->columns(3)

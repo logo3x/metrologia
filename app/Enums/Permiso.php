@@ -41,6 +41,8 @@ enum Permiso: string
     case VerCertificados = 'ver certificados';
     case AnularCertificados = 'anular certificados';
 
+    case GestionarEnlacesCortos = 'gestionar enlaces cortos';
+
     /**
      * Qué roles tienen cada permiso. super_admin los tiene todos, además de
      * pasar cualquier comprobación por `Gate::before`.
@@ -89,6 +91,8 @@ enum Permiso: string
             self::VerCertificados->value => [$s, $a, $r, $m, $d],
             // Anular es una decisión técnica: la toma el director técnico.
             self::AnularCertificados->value => [$s, $d],
+            // Enlaces cortos /e/{código} para impresos, correos y afiches.
+            self::GestionarEnlacesCortos->value => [$s, $a],
         ];
     }
 }

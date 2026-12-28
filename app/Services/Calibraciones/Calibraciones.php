@@ -6,6 +6,7 @@ use App\Enums\EstadoCalibracion;
 use App\Enums\EstadoOrden;
 use App\Enums\Permiso;
 use App\Enums\ResultadoCalibracion;
+use App\Enums\TipoHojaCalculo;
 use App\Models\Calibracion;
 use App\Models\Certificado;
 use App\Models\ItemOrden;
@@ -35,7 +36,7 @@ use Illuminate\Validation\ValidationException;
 class Calibraciones
 {
     /** Lecturas por punto: de 1 a 5. */
-    public const MAXIMO_LECTURAS = 5;
+    public const MAXIMO_LECTURAS = HojaDeCalculo::MAXIMO_LECTURAS;
 
     public function __construct(
         private readonly FlujoDeEstados $flujo,
@@ -55,10 +56,16 @@ class Calibraciones
         }
 
         return DB::transaction(function () use ($item, $metrologo) {
+            $magnitud = $item->instrumento->magnitud;
+
+            // La hoja se copia de la magnitud: cambiarla después no altera esta calibración.
             $calibracion = $item->calibracion()->create([
                 'metrologo_id' => $metrologo->getKey(),
                 'estado' => EstadoCalibracion::Borrador,
-                'unidad' => $item->instrumento->magnitud?->unidad,
+                'unidad' => $magnitud?->unidad,
+                'tipo_hoja' => $magnitud?->tipo_hoja ?? TipoHojaCalculo::Comparacion,
+                'procedimiento' => $magnitud?->procedimiento,
+                'resolucion' => HojaDeCalculo::primerNumero($item->instrumento->resolucion),
                 'fecha_calibracion' => now()->toDateString(),
                 'proxima_calibracion' => self::proximaSugerida($item, today())?->toDateString(),
             ]);
@@ -71,7 +78,12 @@ class Calibraciones
     }
 
     /**
-     * @param  array{proxima_calibracion?: mixed, procedimiento?: ?string, temperatura_ambiente?: mixed, humedad_relativa?: mixed, unidad?: ?string, fecha_calibracion?: mixed, puntos?: array<int, array<string, mixed>>, resultado?: mixed, hoja_calculo?: ?string, observaciones?: ?string, patrones?: list<int>}  $datos
+     * Los datos de la hoja (resolución, incertidumbre y k del patrón, factor
+     * de cobertura, EMP y otras contribuciones) alimentan el presupuesto de
+     * incertidumbre de cada punto. Con EMP y puntos, la conformidad la
+     * decide la regla de decisión, no la persona.
+     *
+     * @param  array{proxima_calibracion?: mixed, procedimiento?: ?string, temperatura_ambiente?: mixed, humedad_relativa?: mixed, unidad?: ?string, fecha_calibracion?: mixed, puntos?: array<int, array<string, mixed>>, resultado?: mixed, hoja_calculo?: ?string, observaciones?: ?string, patrones?: list<int>, resolucion?: mixed, incertidumbre_patron?: mixed, k_patron?: mixed, factor_cobertura?: mixed, emp?: mixed, contribuciones?: array<int, array<string, mixed>>}  $datos
      */
     public function guardar(Calibracion $calibracion, User $quien, array $datos): Calibracion
     {
@@ -94,10 +106,19 @@ class Calibraciones
         $patrones = Patron::query()->whereKey($datos['patrones'] ?? [])->get();
         $this->exigirPatronesUsables($patrones, $fecha);
 
+        $hoja = HojaDeCalculo::desdeDatos($datos, $calibracion->tipo_hoja ?? TipoHojaCalculo::Comparacion);
+        $puntos = $hoja->calcular($datos['puntos'] ?? []);
+
         $resultado = $datos['resultado'] ?? null;
         $resultado = $resultado instanceof ResultadoCalibracion ? $resultado : ResultadoCalibracion::tryFrom((string) $resultado);
+        $resultado = HojaDeCalculo::resultado($puntos, $hoja->emp) ?? $resultado;
 
-        DB::transaction(function () use ($calibracion, $datos, $fecha, $proxima, $patrones, $resultado) {
+        // Declarar conformidad exige la especificación (ISO/IEC 17025, 7.8.6).
+        if ($hoja->emp === null && in_array($resultado, [ResultadoCalibracion::Conforme, ResultadoCalibracion::NoConforme], true)) {
+            throw ValidationException::withMessages(['emp' => 'Para declarar conformidad registre el error máximo permitido (EMP); sin él, el resultado es «Sin declaración de conformidad».']);
+        }
+
+        DB::transaction(function () use ($calibracion, $datos, $fecha, $proxima, $patrones, $resultado, $hoja, $puntos) {
             $calibracion->update([
                 'procedimiento' => $this->texto($datos['procedimiento'] ?? null),
                 'temperatura_ambiente' => $this->numero($datos['temperatura_ambiente'] ?? null),
@@ -105,7 +126,13 @@ class Calibraciones
                 'unidad' => $this->texto($datos['unidad'] ?? null),
                 'fecha_calibracion' => $fecha->toDateString(),
                 'proxima_calibracion' => $proxima?->toDateString(),
-                'puntos' => self::calcularPuntos($datos['puntos'] ?? []),
+                'resolucion' => $hoja->resolucion,
+                'incertidumbre_patron' => $hoja->incertidumbrePatron,
+                'k_patron' => $hoja->kPatron,
+                'factor_cobertura' => $hoja->k,
+                'emp' => $hoja->emp,
+                'contribuciones' => $hoja->contribuciones ?: null,
+                'puntos' => $puntos,
                 'resultado' => $resultado,
                 'hoja_calculo' => $datos['hoja_calculo'] ?? null,
                 'observaciones' => $this->texto($datos['observaciones'] ?? null),
@@ -193,50 +220,15 @@ class Calibraciones
     }
 
     /**
-     * Promedio, error (promedio − referencia) y desviación estándar de las
-     * lecturas (repetibilidad) de cada punto. Se recalcula siempre aquí: lo
-     * que venga calculado del navegador no cuenta.
+     * Calcula los puntos con la hoja dada (por defecto, comparación directa
+     * sin más contribuciones). Ver HojaDeCalculo.
      *
      * @param  array<int, array<string, mixed>>  $puntos
-     * @return list<array{referencia: float, lecturas: list<float>, promedio: float, error: float, desviacion: ?float, incertidumbre: ?float, k: ?float}>
+     * @return list<array<string, mixed>>
      */
-    public static function calcularPuntos(array $puntos): array
+    public static function calcularPuntos(array $puntos, ?HojaDeCalculo $hoja = null): array
     {
-        $resultado = [];
-
-        foreach (array_values($puntos) as $numero => $punto) {
-            $referencia = self::aNumero($punto['referencia'] ?? null);
-            $lecturas = collect($punto['lecturas'] ?? [])
-                ->map(fn ($l) => is_array($l) ? ($l['valor'] ?? null) : $l)
-                ->map(fn ($l) => self::aNumero($l))
-                ->filter(fn ($l) => $l !== null)
-                ->values();
-
-            if ($referencia === null || $lecturas->isEmpty()) {
-                throw ValidationException::withMessages(['puntos' => 'El punto '.($numero + 1).' necesita el valor de referencia y al menos una lectura.']);
-            }
-
-            if ($lecturas->count() > self::MAXIMO_LECTURAS) {
-                throw ValidationException::withMessages(['puntos' => 'Máximo '.self::MAXIMO_LECTURAS.' lecturas por punto.']);
-            }
-
-            $promedio = $lecturas->avg();
-            $desviacion = $lecturas->count() > 1
-                ? sqrt($lecturas->map(fn ($l) => ($l - $promedio) ** 2)->sum() / ($lecturas->count() - 1))
-                : null;
-
-            $resultado[] = [
-                'referencia' => $referencia,
-                'lecturas' => $lecturas->all(),
-                'promedio' => round($promedio, 6),
-                'error' => round($promedio - $referencia, 6),
-                'desviacion' => $desviacion === null ? null : round($desviacion, 6),
-                'incertidumbre' => self::aNumero($punto['incertidumbre'] ?? null),
-                'k' => self::aNumero($punto['k'] ?? null),
-            ];
-        }
-
-        return $resultado;
+        return ($hoja ?? new HojaDeCalculo)->calcular($puntos);
     }
 
     /** Puede editarla: es su metrólogo y está en curso o devuelta. */
@@ -296,21 +288,9 @@ class Calibraciones
         }
     }
 
-    private static function aNumero(mixed $valor): ?float
-    {
-        if ($valor === null || $valor === '') {
-            return null;
-        }
-
-        // Acepta coma decimal: «1,25» es 1.25.
-        $valor = str_replace(',', '.', trim((string) $valor));
-
-        return is_numeric($valor) ? (float) $valor : null;
-    }
-
     private function numero(mixed $valor): ?float
     {
-        return self::aNumero($valor);
+        return HojaDeCalculo::aNumero($valor);
     }
 
     private function texto(mixed $valor): ?string

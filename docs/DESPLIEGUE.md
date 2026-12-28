@@ -1,0 +1,139 @@
+# Despliegue en Windows Server + IIS
+
+Guía para instalar y actualizar el LIMS de Metrología en el servidor del
+laboratorio.
+
+## 1. Requisitos del servidor
+
+- Windows Server con IIS, el rol **CGI** (para FastCGI) y el módulo
+  **URL Rewrite 2.1**.
+- PHP 8.5 NTS x64 registrado en IIS por FastCGI (`php-cgi.exe`).
+- Extensiones de PHP: `bcmath`, `ctype`, `curl`, `fileinfo`, `gd`, `intl`,
+  `mbstring`, `openssl`, `pdo_mysql`, `zip`, `sodium`, `exif`.
+- En `php.ini`: `upload_max_filesize = 20M`, `post_max_size = 25M`,
+  `memory_limit = 512M` y `max_execution_time = 120`. Los PDF y los ZIP del
+  portal necesitan memoria.
+- MySQL 8 con una base `utf8mb4` y un usuario con permisos solo sobre ella.
+- Composer 2 y Node 20 o superior. Node solo hace falta para compilar los
+  estilos y los scripts; también se puede compilar en otro equipo y copiar
+  `public/build`.
+- Un certificado TLS para el dominio (por ejemplo `*.sytes.net` de No-IP con
+  win-acme o Let's Encrypt). **HTTPS es obligatorio**: el modo campo sin
+  conexión (service worker) no funciona sin él, y las cookies de sesión van
+  marcadas como seguras.
+
+## 2. Instalación
+
+1. Copia el proyecto en, por ejemplo, `D:\Sitios\metrologia`. Puede ser con
+   `git clone https://github.com/logo3x/metrologia.git`.
+2. Crea un sitio en IIS cuya **ruta física sea la carpeta `public`**, nunca
+   la raíz del proyecto. Asocia el enlace HTTPS con el certificado.
+   `public/web.config` ya trae:
+   - el redireccionamiento a HTTPS y a Laravel;
+   - los tipos MIME (`.webmanifest`, `.woff2`);
+   - el límite de subida de 25 MB;
+   - las cabeceras de seguridad;
+   - el bloqueo de `.env` y `.git`.
+3. Da permiso de modificación a la identidad del grupo de aplicaciones (por
+   ejemplo `IIS AppPool\metrologia`) sobre `storage` y `bootstrap\cache`.
+4. Instala las dependencias y compila:
+
+   ```powershell
+   composer install --no-dev --optimize-autoloader
+   npm ci
+   npm run build
+   ```
+
+5. Copia `.env.example` a `.env` y completa los valores (ver la sección 3).
+   Después ejecuta:
+
+   ```powershell
+   php artisan key:generate
+   php artisan migrate --force
+   php artisan db:seed --class=RolesPermissionsSeeder --force
+   php artisan db:seed --class=CatalogosLaboratorioSeeder --force
+   php artisan storage:link
+   ```
+
+   Crea el primer superadministrador. El comando muestra una contraseña
+   temporal que se cambia en el primer ingreso:
+
+   ```powershell
+   php artisan usuarios:superadmin --correo=persona@confipetrol.com --nombre="Nombre Apellido"
+   ```
+
+6. Optimiza:
+
+   ```powershell
+   php artisan optimize
+   php artisan filament:optimize
+   ```
+
+## 3. Variables del `.env` que no pueden faltar
+
+| Variable | Valor en producción |
+| --- | --- |
+| `APP_ENV` / `APP_DEBUG` | `production` / `false` |
+| `APP_URL` | `https://metrologia.sytes.net` (el dominio real, sin barra final) |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `DB_*` | Conexión a MySQL |
+| `MAIL_MAILER` y `MAIL_GRAPH_*` | `graph`, más el inquilino, el cliente, el secreto y el buzón de Entra ID |
+| `AZURE_*` y `AZURE_DOMINIO_PERMITIDO` | Inicio de sesión con Microsoft 365 del personal |
+| `LAB_URL_CORTA` | Dominio corto que se imprime en etiquetas y actas, sin `https://` (si se deja vacío, se usa el de `APP_URL`) |
+| `LAB_NOMBRE`, `LAB_DIRECCION`, `LAB_TELEFONO`, `LAB_CORREO` | Datos del laboratorio que salen en el certificado |
+| `LAB_ONAC_NUMERO` | Número de acreditación ONAC. Vacío: los certificados salen sin sello ni declaración de acreditación |
+| `LAB_CERT_FORMATO` / `LAB_CERT_VERSION` | Código y versión del formato del certificado en el sistema de gestión |
+
+El símbolo de ONAC va en `public/images/simbolo-onac.png`, solo si ONAC
+autoriza su uso. Si no existe, el certificado muestra un recuadro con el
+número.
+
+## 4. Tareas programadas
+
+No hay un servicio de cola permanente. Crea una tarea en el **Programador
+de tareas** con estas características:
+
+- Se ejecuta con la cuenta del servicio, haya o no una sesión iniciada.
+- Desencadenador: diario, con repetición cada **1 minuto** e indefinida.
+- Acción: `C:\php\php.exe`, con argumentos `artisan schedule:run` y
+  «Iniciar en» la carpeta del proyecto.
+
+La tarea atiende la cola de trabajos (correos y paquetes ZIP grandes del
+portal). También ejecuta lo programado:
+
+- copias de seguridad;
+- avisos de vencimiento de patrones y de equipos de clientes;
+- limpieza de paquetes del portal y de bitácoras.
+
+En el panel, **Estado del sistema** marca falla si la tarea lleva más de
+5 minutos sin correr.
+
+## 5. Actualizar a una versión nueva
+
+```powershell
+php artisan down
+git pull
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan migrate --force
+php artisan db:seed --class=RolesPermissionsSeeder --force
+php artisan optimize
+php artisan filament:optimize
+php artisan up
+```
+
+El seeder de permisos se puede volver a ejecutar: solo agrega lo nuevo.
+
+## 6. Comprobaciones después de instalar
+
+- `php artisan sistema:revisar` no debe mostrar fallas.
+- Entra en `/admin` con Microsoft 365 y en `/portal` con una cuenta de
+  cliente.
+- Abre `/v` y una URL corta `/s/MET-…` desde el celular.
+- Prueba el modo campo:
+  1. Abre `/admin/campo` en el celular y descarga el trabajo.
+  2. Activa el modo avión y vuelve a abrir la página: debe cargar.
+  3. Captura una medición y sincroniza al volver la señal.
+- Comprueba el correo con `php artisan correo:comprobar persona@confipetrol.com` o desde
+  **Configuración**.

@@ -26,7 +26,7 @@
     </style>
 </head>
 <body>
-    <footer>Acta de recepción {{ $orden->codigo }} · generada el {{ now()->format('d/m/Y H:i') }} · {{ config('app.name') }}</footer>
+    <footer>Acta de recepción {{ $orden->codigo }} · generada el {{ now()->format('d/m/Y H:i') }} · Seguimiento: {{ \App\Services\EnlacesCortos\EnlacesCortos::seguimiento($orden->codigo) }}</footer>
 
     <table class="encabezado">
         <tr>

@@ -5,12 +5,14 @@ use App\Enums\EstadoCalibracion;
 use App\Enums\EstadoOrden;
 use App\Enums\ResultadoCalibracion;
 use App\Enums\RolSistema;
+use App\Enums\TipoHojaCalculo;
 use App\Models\Calibracion;
 use App\Models\Cliente;
 use App\Models\Instrumento;
 use App\Models\Patron;
 use App\Models\User;
 use App\Services\Calibraciones\Calibraciones;
+use App\Services\Calibraciones\HojaDeCalculo;
 use Database\Seeders\RolesPermissionsSeeder;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +41,10 @@ function datosCompletos(Patron $patron, array $extra = []): array
         'temperatura_ambiente' => '23,1',
         'humedad_relativa' => '48',
         'patrones' => [$patron->id],
-        'puntos' => [['referencia' => '10', 'lecturas' => ['10,02', '10,04', '10,00'], 'incertidumbre' => '0.05', 'k' => '2']],
+        'resolucion' => '0,01',
+        'incertidumbre_patron' => '0,02',
+        'emp' => '0,5',
+        'puntos' => [['referencia' => '10', 'lecturas' => ['10,02', '10,04', '10,00']]],
         'resultado' => ResultadoCalibracion::Conforme->value,
         ...$extra,
     ];
@@ -182,4 +187,42 @@ it('no se inicia en una orden anulada', function () {
     $this->orden->update(['estado' => EstadoOrden::Anulada]);
 
     expect(fn () => $this->servicio->iniciar($this->item->fresh(), $this->metrologo))->toThrow(ValidationException::class);
+});
+
+it('al iniciar copia la hoja de la magnitud y la resolución del instrumento', function () {
+    $this->item->instrumento->magnitud->update(['tipo_hoja' => TipoHojaCalculo::Histeresis, 'procedimiento' => 'PR-MET-002']);
+    $this->item->instrumento->update(['resolucion' => '0,5 psi']);
+
+    $calibracion = $this->servicio->iniciar($this->item->fresh(), $this->metrologo);
+
+    expect($calibracion->fresh())
+        ->tipo_hoja->toBe(TipoHojaCalculo::Histeresis)
+        ->procedimiento->toBe('PR-MET-002')
+        ->resolucion->toBe(0.5);
+});
+
+it('con EMP la conformidad la decide la regla de decisión', function () {
+    $calibracion = $this->servicio->iniciar($this->item, $this->metrologo);
+
+    // error 0,02 y U 0,032: con EMP 0,05 queda en zona de guarda.
+    $this->servicio->guardar($calibracion, $this->metrologo, datosCompletos($this->patron, [
+        'emp' => '0,05',
+        'resultado' => ResultadoCalibracion::Conforme->value,
+    ]));
+
+    expect($calibracion->fresh())
+        ->resultado->toBe(ResultadoCalibracion::NoConforme)
+        ->puntos->{0}->conformidad->toBe(HojaDeCalculo::ZONA_DE_GUARDA)
+        ->puntos->{0}->incertidumbre->toBe(0.032);
+});
+
+it('sin EMP no deja declarar conformidad', function () {
+    $calibracion = $this->servicio->iniciar($this->item, $this->metrologo);
+
+    expect(fn () => $this->servicio->guardar($calibracion, $this->metrologo, datosCompletos($this->patron, ['emp' => null])))
+        ->toThrow(ValidationException::class);
+
+    $this->servicio->guardar($calibracion, $this->metrologo, datosCompletos($this->patron, ['emp' => null, 'resultado' => ResultadoCalibracion::NoAplica->value]));
+
+    expect($calibracion->fresh()->resultado)->toBe(ResultadoCalibracion::NoAplica);
 });

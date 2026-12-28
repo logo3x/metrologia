@@ -1,0 +1,14 @@
+{
+    "name": "LIMS Metrología · Modo campo",
+    "short_name": "Modo campo",
+    "description": "Captura de calibraciones en sitio, sin conexión.",
+    "lang": "es",
+    "start_url": "admin/campo",
+    "scope": "admin/campo",
+    "display": "standalone",
+    "background_color": "#f1f5f9",
+    "theme_color": "#0057A8",
+    "icons": [
+        { "src": "images/favicon.png", "sizes": "64x64", "type": "image/png" }
+    ]
+}

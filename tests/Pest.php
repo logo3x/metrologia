@@ -47,7 +47,10 @@ function emitirCertificadoDePrueba(array $opciones = []): array
         'temperatura_ambiente' => 23,
         'humedad_relativa' => 50,
         'patrones' => [Patron::factory()->create()->id],
-        'puntos' => [['referencia' => 100, 'lecturas' => [100.1, 100.3], 'incertidumbre' => 0.2, 'k' => 2]],
+        'resolucion' => 0.1,
+        'incertidumbre_patron' => 0.05,
+        'emp' => 1,
+        'puntos' => [['referencia' => 100, 'lecturas' => [100.1, 100.3]]],
         'resultado' => 'conforme',
     ]);
     $servicio->enviarARevision($calibracion->refresh(), $metrologo);

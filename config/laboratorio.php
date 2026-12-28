@@ -4,6 +4,45 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Datos del laboratorio (encabezado del certificado)
+    |--------------------------------------------------------------------------
+    */
+
+    'nombre' => env('LAB_NOMBRE', 'Laboratorio de Metrología Protexa · Confipetrol'),
+    'direccion' => env('LAB_DIRECCION', 'Barrancabermeja, Santander, Colombia'),
+    'telefono' => env('LAB_TELEFONO'),
+    'correo' => env('LAB_CORREO'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Acreditación ONAC (ISO/IEC 17025)
+    |--------------------------------------------------------------------------
+    |
+    | Con número, los certificados de las magnitudes marcadas «En el alcance
+    | de la acreditación» lo declaran. El símbolo de acreditado solo sale si
+    | el laboratorio pone el archivo autorizado por ONAC en
+    | public/images/simbolo-onac.png (no se incluye: su uso lo regula ONAC).
+    |
+    */
+
+    'acreditacion' => [
+        'numero' => env('LAB_ONAC_NUMERO'),
+        'norma' => env('LAB_ONAC_NORMA', 'ISO/IEC 17025:2017'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Formato del certificado (sistema de gestión)
+    |--------------------------------------------------------------------------
+    */
+
+    'certificado' => [
+        'codigo_formato' => env('LAB_CERT_FORMATO', 'FT-MET-010'),
+        'version' => env('LAB_CERT_VERSION', '01'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Verificación pública
     |--------------------------------------------------------------------------
     |
