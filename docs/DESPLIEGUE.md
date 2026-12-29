@@ -119,6 +119,34 @@ En el panel, **Estado del sistema** marca falla si la tarea lleva más de
 
 ## 5. Actualizar a una versión nueva
 
+Usa el script `actualizar.ps1` de la raíz del proyecto, en una consola de
+PowerShell abierta como administrador:
+
+```powershell
+cd D:\Sitios\metrologia
+powershell -ExecutionPolicy Bypass -File .\actualizar.ps1 -Php C:\php\php.exe -GrupoIIS MetroLab
+```
+
+El script hace lo siguiente:
+
+1. Se detiene si hay archivos modificados en el servidor o si no hay una
+   versión nueva.
+2. Saca una copia de la base de datos con `backup:run --only-db`. Para eso
+   necesita `DB_DUMP_BINARY_PATH` en el `.env`.
+3. Activa el modo mantenimiento.
+4. Descarga el código, instala las dependencias y compila el frontend, esto
+   último solo si cambió.
+5. Ejecuta las migraciones y el seeder de permisos.
+6. Regenera las cachés, reinicia la cola y recicla el grupo de aplicaciones.
+7. Quita el mantenimiento y ejecuta `sistema:revisar`.
+
+Opciones: `-OmitirRespaldo`, `-CompilarFrontend`, `-Forzar` (ejecuta todo
+aunque no haya cambios) y `-Rama`. Si un paso falla, el sitio queda en
+mantenimiento y el script muestra cómo volver a la versión anterior. El
+registro queda en `storage\logs\actualizacion-*.log`.
+
+Los pasos equivalentes, a mano:
+
 ```powershell
 php artisan down
 git pull
