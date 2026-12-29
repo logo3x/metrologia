@@ -4,7 +4,7 @@
 Le recordamos la fecha sugerida de próxima calibración de estos equipos de **{{ $certificados->first()?->cliente?->nombre }}**:
 
 <x-mail::table>
-| Equipo | Serie / TAG | Certificado | Próxima calibración | |
+| Equipo | Serie / TAG | Certificado | Próxima calibración | Estado |
 |:--|:--|:--|:--|:--|
 @foreach ($certificados as $certificado)
 @php($dias = $certificado->diasParaVencer())

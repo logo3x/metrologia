@@ -302,6 +302,13 @@ tomó lo que encaja con lo construido.
     (solo si hay checklist, novedades o fotos) y declaraciones de recepción;
   - firmas con nombre, documento o cargo y fecha;
   - «Página X de Y» y marca de agua «ANULADA» si la orden se anuló.
+- **Estilo común de los entregables:** certificado, acta y correos usan el
+  mismo estilo sobrio: títulos de sección en negro con una línea debajo (sin
+  barras de color), tablas con bordes en todas las celdas, fondos casi
+  blancos y color solo en los logos y en los estados (conforme en verde, no
+  conforme o novedad en rojo). Los correos usan el tema `metrolab`
+  (`resources/views/mail/metrolab.blade.php`), que es el de Laravel con las
+  tablas enmarcadas.
 - **Etiquetas:** de una sola tinta, para impresoras térmicas. Llevan marco, QR,
   franja negra «CALIBRADO», número de certificado, fechas de calibración y
   próxima, código de verificación en recuadro y URL corta. La grande agrega

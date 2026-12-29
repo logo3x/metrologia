@@ -16,31 +16,31 @@
         @page { margin: 12mm 14mm 17mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 8.2pt; color: #1e293b; line-height: 1.25; }
         table { width: 100%; border-collapse: collapse; }
-        h2 { font-size: 8.4pt; color: #fff; background: #0B4A8B; margin: 6px 0 0; padding: 2px 5px; text-transform: uppercase; letter-spacing: .4px; }
+        h2 { font-size: 8.2pt; color: #0f172a; margin: 8px 0 3px; padding: 0 0 2px; border-bottom: 1px solid #0f172a; text-transform: uppercase; letter-spacing: .6px; }
         .encabezado td { vertical-align: middle; }
-        .titulo { font-size: 13.5pt; font-weight: bold; color: #0B4A8B; letter-spacing: .5px; }
+        .titulo { font-size: 13.5pt; font-weight: bold; color: #0f172a; letter-spacing: .8px; }
         .numero { font-size: 12pt; font-weight: bold; letter-spacing: 1px; margin-top: 2px; }
-        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 1.5px solid #F08A1F; border-bottom: 0.5px solid #cbd5e1; padding: 2px 0; margin-top: 4px; }
+        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 0.7px solid #94a3b8; padding: 2px 0; margin-top: 4px; }
         .onac { border: 1.2px solid #0f172a; text-align: center; padding: 3px; font-size: 6.6pt; line-height: 1.2; }
         .onac strong { font-size: 9pt; letter-spacing: 1px; }
         .datos td { padding: 2px 4px; border: 0.5px solid #cbd5e1; vertical-align: top; }
-        .datos .etiqueta { background: #f1f5f9; width: 19%; font-weight: bold; font-size: 7.6pt; }
-        .lista th { background: #e2e8f0; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.3pt; border-bottom: 1px solid #94a3b8; }
-        .lista td { padding: 2px 4px; border-bottom: 0.5px solid #e2e8f0; }
+        .datos .etiqueta { background: #f8fafc; width: 19%; font-weight: bold; font-size: 7.6pt; }
+        .lista th { background: #f8fafc; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.3pt; border: 0.5px solid #cbd5e1; }
+        .lista td { padding: 2px 4px; border: 0.5px solid #cbd5e1; }
         .lista tr { page-break-inside: avoid; }
         .num { text-align: right; font-family: DejaVu Sans Mono, monospace; white-space: nowrap; }
         .gris { color: #64748b; }
         .pequeno { font-size: 6.8pt; }
         .resultado { padding: 4px 6px; border: 1px solid; font-weight: bold; margin-top: 5px; }
-        .conforme { color: #15803d; border-color: #15803d; background: #f0fdf4; }
-        .no_conforme { color: #b91c1c; border-color: #b91c1c; background: #fef2f2; }
-        .no_aplica { color: #334155; border-color: #94a3b8; background: #f8fafc; }
+        .conforme { color: #15803d; border-color: #15803d; }
+        .no_conforme { color: #b91c1c; border-color: #b91c1c; }
+        .no_aplica { color: #334155; border-color: #94a3b8; }
         .zona_guarda { color: #b45309; }
         .cierre .firma { width: 29%; text-align: center; padding: 0 8px; font-size: 7.2pt; vertical-align: top; }
         .cierre .espacio { height: 30px; vertical-align: bottom; }
         .cierre .linea { padding-top: 2px; border-top: 0.7px solid #1e293b; }
-        .cierre .verificacion { width: 42%; border: 1px solid #0B4A8B; padding: 4px 6px; font-size: 7.4pt; vertical-align: middle; }
-        .codigo { font-size: 11.5pt; font-weight: bold; letter-spacing: 2px; color: #0B4A8B; }
+        .cierre .verificacion { width: 42%; border: 0.7px solid #94a3b8; padding: 4px 6px; font-size: 7.4pt; vertical-align: middle; }
+        .codigo { font-size: 11.5pt; font-weight: bold; letter-spacing: 2px; color: #0f172a; }
         .notas { font-size: 6.6pt; color: #475569; margin: 5px 0 0; padding-left: 11px; }
         .notas li { margin-bottom: 0; }
         .aviso { color: #b91c1c; font-weight: bold; text-align: center; font-size: 8.6pt; margin: 5px 0 0; }

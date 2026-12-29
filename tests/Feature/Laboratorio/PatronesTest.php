@@ -87,3 +87,12 @@ it('no avisa nada si todos los patrones están vigentes', function () {
 
     Mail::assertNothingQueued();
 });
+
+it('el correo de patrones sale con el tema de MetroLab: tablas enmarcadas en todos los lados', function () {
+    $patron = Patron::factory()->create(['fecha_vencimiento' => today()->addDays(10)]);
+
+    $html = (new PatronesPorVencer([$patron->id]))->render();
+
+    expect($html)->toContain($patron->codigo)
+        ->toMatch('/<td[^>]*style="[^"]*border: 1px solid #cbd5e1/');
+});
