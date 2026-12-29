@@ -50,10 +50,13 @@ laboratorio.
    ```powershell
    php artisan key:generate
    php artisan migrate --force
-   php artisan db:seed --class=RolesPermissionsSeeder --force
-   php artisan db:seed --class=CatalogosLaboratorioSeeder --force
+   php artisan db:seed --force
    php artisan storage:link
    ```
+
+   `db:seed` carga los roles y permisos, el cliente interno Confipetrol
+   (dueño de los contratos y campos propios) y los catálogos del laboratorio.
+   Se puede repetir sin duplicar nada.
 
    Crea el primer superadministrador. El comando muestra una contraseña
    temporal que se cambia en el primer ingreso:
@@ -83,6 +86,12 @@ laboratorio.
 | `LAB_NOMBRE`, `LAB_DIRECCION`, `LAB_TELEFONO`, `LAB_CORREO` | Datos del laboratorio que salen en el certificado |
 | `LAB_ONAC_NUMERO` | Número de acreditación ONAC. Vacío: los certificados salen sin sello ni declaración de acreditación |
 | `LAB_CERT_FORMATO` / `LAB_CERT_VERSION` | Código y versión del formato del certificado en el sistema de gestión |
+| `LAB_ACTA_FORMATO` / `LAB_ACTA_VERSION` | Código y versión del formato del acta de recepción |
+| `LAB_ETIQUETA_*_ANCHO` / `_ALTO` | Medidas en mm de las etiquetas pequeña, mediana y grande, si el rollo no es de 40×20, 50×25 o 70×40 |
+
+En Entra ID, la app del inicio de sesión debe tener registrada como URL de
+redirección (plataforma Web) exactamente `AZURE_REDIRECT_URI`, es decir,
+`https://metrologia.sytes.net/auth/azure/callback` con el dominio real.
 
 El símbolo de ONAC va en `public/images/simbolo-onac.png`, solo si ONAC
 autoriza su uso. Si no existe, el certificado muestra un recuadro con el
@@ -135,5 +144,8 @@ El seeder de permisos se puede volver a ejecutar: solo agrega lo nuevo.
   1. Abre `/admin/campo` en el celular y descarga el trabajo.
   2. Activa el modo avión y vuelve a abrir la página: debe cargar.
   3. Captura una medición y sincroniza al volver la señal.
+- Descarga un certificado, un acta y una etiqueta, e imprime la etiqueta en
+  la impresora real: el QR debe escanear y el texto pequeño debe salir
+  nítido.
 - Comprueba el correo con `php artisan correo:comprobar persona@confipetrol.com` o desde
   **Configuración**.
