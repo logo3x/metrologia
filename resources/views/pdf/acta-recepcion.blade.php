@@ -30,12 +30,12 @@
 
     <table class="encabezado">
         <tr>
-            <td style="width: 25%">@if ($logoProtexa)<img src="{{ $logoProtexa }}" style="height: 34px">@endif</td>
-            <td style="width: 50%; text-align: center">
+            <td style="width: 26%">@if ($logoMetrolab)<img src="{{ $logoMetrolab }}" style="height: 46px">@endif</td>
+            <td style="width: 48%; text-align: center">
                 <h1>Acta de recepción de instrumentos</h1>
                 <div class="codigo">{{ $orden->codigo }}</div>
             </td>
-            <td style="width: 25%; text-align: right">@if ($logoConfipetrol)<img src="{{ $logoConfipetrol }}" style="height: 34px">@endif</td>
+            <td style="width: 26%; text-align: right">@if ($logoProtexa)<img src="{{ $logoProtexa }}" style="height: 22px">@endif</td>
         </tr>
     </table>
 

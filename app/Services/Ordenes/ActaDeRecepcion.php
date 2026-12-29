@@ -37,8 +37,9 @@ class ActaDeRecepcion
             'fotos' => $orden->items->mapWithKeys(fn ($item) => [
                 $item->getKey() => collect($item->fotos ?? [])->map(fn (string $ruta) => $this->imagen($ruta))->filter()->values(),
             ]),
+            // Marca del sistema (MetroLab Confipetrol) y del laboratorio (Protexa).
+            'logoMetrolab' => $this->archivoComoDatos(public_path('images/metrolab/metrolab-logo.png')),
             'logoProtexa' => $this->archivoComoDatos(public_path('images/logo-protexa.png')),
-            'logoConfipetrol' => $this->archivoComoDatos(public_path('images/logo-confipetrol.png')),
         ])->setPaper('letter')->setOption('isFontSubsettingEnabled', true);
     }
 

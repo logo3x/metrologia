@@ -292,8 +292,10 @@ tomó lo que encaja con lo construido.
   la derecha, el símbolo ONAC si la magnitud está acreditada o el logo de
   Protexa si no lo está. El nombre del laboratorio emisor (`LAB_NOMBRE`) sigue
   debajo del encabezado. DomPDF no lee SVG con fuentes, así que el
-  certificado usa `metrolab-logo.png`, exportado del SVG. El acta y las
-  etiquetas conservan Protexa + Confipetrol; solo cambiaron sus colores.
+  certificado usa `metrolab-logo.png`, exportado del SVG. El acta de
+  recepción sigue el mismo esquema: MetroLab a la izquierda y Protexa a la
+  derecha. La etiqueta grande lleva el logo de MetroLab; la mediana y la
+  pequeña no llevan logo, porque no cabe legible junto al QR.
 - **Logotipos:** van en `public/images/metrolab/` y se redibujaron en SVG
   calcando el logotipo del manual: arco de medidor azul y naranja en cuatro
   tramos, marcas, aguja, calibrador, matraz con líquido, engranaje gris y la
@@ -382,6 +384,5 @@ tomó lo que encaja con lo construido.
 - [ ] Validar con diseño el logotipo redibujado (o entregar el arte final con
       los mismos nombres en `public/images/metrolab/`). Si cambia, volver a
       exportar `metrolab-logo.png` para el certificado.
-- [ ] Decidir si el acta y las etiquetas también llevan MetroLab.
 - [ ] Credenciales de Azure (inicio de sesión) y de Microsoft Graph (correo).
 - [ ] Dominio de correo exacto de Confipetrol para `AZURE_DOMINIO_PERMITIDO`.

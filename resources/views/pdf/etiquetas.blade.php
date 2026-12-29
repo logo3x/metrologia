@@ -19,7 +19,7 @@
         .codigo { font-size: {{ $base * 1.45 }}pt; font-weight: bold; letter-spacing: .3pt; }
         .tenue { font-size: {{ $base * 0.9 }}pt; }
         .titulo { font-weight: bold; font-size: {{ $base * 1.05 }}pt; }
-        .logo { height: {{ $alto * 0.11 }}mm; margin-bottom: .4mm; }
+        .logo { height: {{ $alto * 0.15 }}mm; margin-bottom: .4mm; }
     </style>
 </head>
 <body>
