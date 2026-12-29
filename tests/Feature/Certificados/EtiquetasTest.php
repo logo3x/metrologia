@@ -65,3 +65,8 @@ it('una cuenta del portal no descarga certificados de otro cliente', function ()
 
     expect($otro->can('view', $certificado))->toBeFalse();
 });
+
+it('la etiqueta grande usa el logo de MetroLab en una sola tinta para impresoras térmicas', function () {
+    expect(Certificados::archivoComoDatos(public_path('images/metrolab/metrolab-logo-mono.png')))
+        ->toStartWith('data:image/png;base64,');
+});

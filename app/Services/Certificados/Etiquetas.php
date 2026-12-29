@@ -65,7 +65,7 @@ class Etiquetas
             'qrs' => $certificados->mapWithKeys(fn (Certificado $c) => [
                 $c->getKey() => CodigoQr::png(Certificados::urlDeVerificacion($c->codigo_verificacion), 6),
             ]),
-            'logo' => $tamano === 'grande' ? Certificados::archivoComoDatos(public_path('images/metrolab/metrolab-logo.png')) : null,
+            'logo' => $tamano === 'grande' ? Certificados::archivoComoDatos(public_path('images/metrolab/metrolab-logo-mono.png')) : null,
         ])
             ->setPaper([0, 0, $medidas['ancho'] * self::PUNTOS_POR_MM, $medidas['alto'] * self::PUNTOS_POR_MM])
             ->setOption('isFontSubsettingEnabled', true);

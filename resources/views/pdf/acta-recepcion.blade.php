@@ -13,23 +13,23 @@
         @page { margin: 12mm 14mm 17mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 8.2pt; color: #1e293b; line-height: 1.25; }
         table { width: 100%; border-collapse: collapse; }
-        h2 { font-size: 8.4pt; color: #fff; background: #0B4A8B; margin: 8px 0 0; padding: 2px 5px; text-transform: uppercase; letter-spacing: .4px; }
-        h3 { font-size: 7.8pt; color: #0B4A8B; margin: 6px 0 0; padding: 2px 0; border-bottom: 0.7px solid #94a3b8; }
+        h2 { font-size: 8.2pt; color: #0f172a; margin: 10px 0 3px; padding: 0 0 2px; border-bottom: 1px solid #0f172a; text-transform: uppercase; letter-spacing: .6px; }
+        h3 { font-size: 7.8pt; color: #0f172a; margin: 6px 0 2px; padding: 0; }
         .encabezado td { vertical-align: middle; }
-        .titulo { font-size: 13pt; font-weight: bold; color: #0B4A8B; letter-spacing: .5px; }
+        .titulo { font-size: 13pt; font-weight: bold; color: #0f172a; letter-spacing: .8px; }
         .numero { font-size: 11.5pt; font-weight: bold; letter-spacing: 1px; margin-top: 2px; }
-        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 1.5px solid #F08A1F; padding: 2px 0; margin-top: 4px; }
+        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 0.7px solid #94a3b8; padding: 2px 0; margin-top: 4px; }
         .control td { border: 0.5px solid #94a3b8; padding: 2px 4px; text-align: center; font-size: 7.2pt; }
         .control .rotulo { display: block; font-size: 5.8pt; color: #64748b; text-transform: uppercase; letter-spacing: .3px; }
         .datos td { padding: 2px 4px; border: 0.5px solid #cbd5e1; vertical-align: top; }
-        .datos .etiqueta { background: #f1f5f9; width: 17%; font-weight: bold; font-size: 7.6pt; }
-        .lista th { background: #e2e8f0; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.1pt; border-bottom: 1px solid #94a3b8; }
+        .datos .etiqueta { background: #f8fafc; width: 17%; font-weight: bold; font-size: 7.6pt; }
+        .lista th { background: #f8fafc; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.1pt; border-bottom: 1px solid #94a3b8; }
         .lista td { padding: 2px 4px; border-bottom: 0.5px solid #e2e8f0; vertical-align: top; }
         .lista tr { page-break-inside: avoid; }
         .centro { text-align: center; }
         .gris { color: #64748b; }
         .pequeno { font-size: 6.8pt; }
-        .bien { color: #15803d; }
+        .bien { color: #1e293b; }
         .novedad { color: #b91c1c; font-weight: bold; }
         .instrumento { page-break-inside: avoid; }
         .fotos td { width: 25%; padding: 4px 4px 0 0; vertical-align: top; text-align: center; font-size: 6.4pt; color: #64748b; }
@@ -39,13 +39,13 @@
         .firmas { margin-top: 8px; page-break-inside: avoid; }
         .firmas > tbody > tr > td, .firmas > tr > td { width: 50%; vertical-align: top; padding: 0; }
         .firma { border: 0.5px solid #94a3b8; margin: 0 4px; }
-        .firma .cabeza { background: #f1f5f9; font-weight: bold; font-size: 7.4pt; padding: 2px 5px; border-bottom: 0.5px solid #94a3b8; }
+        .firma .cabeza { background: #f8fafc; font-weight: bold; font-size: 7.4pt; padding: 2px 5px; border-bottom: 0.5px solid #94a3b8; }
         .firma .espacio { height: 42px; }
         .firma .linea { border-top: 0.7px solid #1e293b; margin: 0 10px; }
         .firma .campo td { padding: 1px 5px; font-size: 7.2pt; }
         .firma .campo .rotulo { width: 28%; color: #64748b; }
-        .anulada { position: fixed; top: 92mm; left: 8mm; width: 170mm; text-align: center; font-size: 64pt; font-weight: bold; color: #dc2626; opacity: .1; transform: rotate(-30deg); letter-spacing: 8px; }
-        .aviso { color: #b91c1c; font-weight: bold; text-align: center; font-size: 8.6pt; margin: 6px 0 0; border: 1px solid #b91c1c; background: #fef2f2; padding: 3px; }
+        .anulada { position: fixed; top: 92mm; left: 8mm; width: 170mm; text-align: center; font-size: 64pt; font-weight: bold; color: #64748b; opacity: .12; transform: rotate(-30deg); letter-spacing: 8px; }
+        .aviso { color: #b91c1c; font-weight: bold; text-align: center; font-size: 8.6pt; margin: 6px 0 0; border: 1px solid #b91c1c; padding: 3px; }
         footer { position: fixed; bottom: -10mm; left: 0; right: 0; font-size: 6.6pt; color: #64748b; border-top: 0.5px solid #cbd5e1; padding-top: 2px; }
     </style>
 </head>

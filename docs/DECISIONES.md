@@ -294,14 +294,20 @@ tomó lo que encaja con lo construido.
   debajo del encabezado. DomPDF no lee SVG con fuentes, así que el
   certificado usa `metrolab-logo.png`, exportado del SVG. El acta de
   recepción sigue el mismo esquema: MetroLab a la izquierda y Protexa a la
-  derecha. Tiene el mismo estilo formal que el certificado:
+  derecha. Tiene un estilo formal y sobrio, en negro y gris (el color queda
+  para los logos y las novedades en rojo):
   - bloque de control con código del formato (`LAB_ACTA_FORMATO`, por defecto
     FT-MET-005), versión, fecha, tipo de servicio y cantidad de ítems;
   - secciones numeradas: cliente y entrega, tabla de ítems, inspección visual
     (solo si hay checklist, novedades o fotos) y declaraciones de recepción;
   - firmas con nombre, documento o cargo y fecha;
-  - «Página X de Y» y marca de agua «ANULADA» si la orden se anuló. La etiqueta grande lleva el logo de MetroLab; la mediana y la
-  pequeña no llevan logo, porque no cabe legible junto al QR.
+  - «Página X de Y» y marca de agua «ANULADA» si la orden se anuló.
+- **Etiquetas:** de una sola tinta, para impresoras térmicas. Llevan marco, QR,
+  franja negra «CALIBRADO», número de certificado, fechas de calibración y
+  próxima, código de verificación en recuadro y URL corta. La grande agrega
+  el TAG y el logo de MetroLab en su versión de una tinta
+  (`metrolab-logo-mono.png`); la mediana y la pequeña no llevan logo, porque
+  no cabe legible junto al QR.
 - **Logotipos:** van en `public/images/metrolab/` y se redibujaron en SVG
   calcando el logotipo del manual: arco de medidor azul y naranja en cuatro
   tramos, marcas, aguja, calibrador, matraz con líquido, engranaje gris y la
