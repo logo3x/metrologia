@@ -23,8 +23,8 @@
         .control .rotulo { display: block; font-size: 5.8pt; color: #64748b; text-transform: uppercase; letter-spacing: .3px; }
         .datos td { padding: 2px 4px; border: 0.5px solid #cbd5e1; vertical-align: top; }
         .datos .etiqueta { background: #f8fafc; width: 17%; font-weight: bold; font-size: 7.6pt; }
-        .lista th { background: #f8fafc; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.1pt; border-bottom: 1px solid #94a3b8; }
-        .lista td { padding: 2px 4px; border-bottom: 0.5px solid #e2e8f0; vertical-align: top; }
+        .lista th { background: #f8fafc; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.1pt; border: 0.5px solid #cbd5e1; }
+        .lista td { padding: 2px 4px; border: 0.5px solid #cbd5e1; vertical-align: top; }
         .lista tr { page-break-inside: avoid; }
         .centro { text-align: center; }
         .gris { color: #64748b; }
