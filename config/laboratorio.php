@@ -41,6 +41,11 @@ return [
         'version' => env('LAB_CERT_VERSION', '01'),
     ],
 
+    'acta' => [
+        'codigo_formato' => env('LAB_ACTA_FORMATO', 'FT-MET-005'),
+        'version' => env('LAB_ACTA_VERSION', '01'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Verificación pública

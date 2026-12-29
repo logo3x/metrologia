@@ -1,132 +1,230 @@
+@use('App\Enums\ResultadoInspeccion')
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
     <title>Acta de recepción {{ $orden->codigo }}</title>
+    {{--
+        Registro de recepción de ítems (ISO/IEC 17025:2017, 7.4): identificación
+        única de cada ítem, su estado al recibirlo, las desviaciones encontradas
+        y la constancia de entrega y recibo.
+    --}}
     <style>
-        @page { margin: 18mm 15mm 20mm; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 9pt; color: #1e293b; }
-        h1 { font-size: 14pt; color: #0B4A8B; margin: 0; }
-        h2 { font-size: 10.5pt; color: #0B4A8B; margin: 14px 0 6px; border-bottom: 1.5px solid #F08A1F; padding-bottom: 2px; }
+        @page { margin: 12mm 14mm 17mm; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 8.2pt; color: #1e293b; line-height: 1.25; }
         table { width: 100%; border-collapse: collapse; }
+        h2 { font-size: 8.4pt; color: #fff; background: #0B4A8B; margin: 8px 0 0; padding: 2px 5px; text-transform: uppercase; letter-spacing: .4px; }
+        h3 { font-size: 7.8pt; color: #0B4A8B; margin: 6px 0 0; padding: 2px 0; border-bottom: 0.7px solid #94a3b8; }
         .encabezado td { vertical-align: middle; }
-        .datos td { padding: 3px 4px; border: 0.5px solid #cbd5e1; }
-        .datos .etiqueta { background: #f1f5f9; width: 22%; font-weight: bold; }
-        .lista th { background: #0B4A8B; color: #fff; text-align: left; padding: 4px; font-size: 8.5pt; }
-        .lista td { padding: 3px 4px; border-bottom: 0.5px solid #e2e8f0; }
-        .novedad { color: #b91c1c; font-weight: bold; }
-        .bien { color: #15803d; }
+        .titulo { font-size: 13pt; font-weight: bold; color: #0B4A8B; letter-spacing: .5px; }
+        .numero { font-size: 11.5pt; font-weight: bold; letter-spacing: 1px; margin-top: 2px; }
+        .laboratorio { font-size: 7pt; color: #475569; text-align: center; border-top: 1.5px solid #F08A1F; padding: 2px 0; margin-top: 4px; }
+        .control td { border: 0.5px solid #94a3b8; padding: 2px 4px; text-align: center; font-size: 7.2pt; }
+        .control .rotulo { display: block; font-size: 5.8pt; color: #64748b; text-transform: uppercase; letter-spacing: .3px; }
+        .datos td { padding: 2px 4px; border: 0.5px solid #cbd5e1; vertical-align: top; }
+        .datos .etiqueta { background: #f1f5f9; width: 17%; font-weight: bold; font-size: 7.6pt; }
+        .lista th { background: #e2e8f0; color: #0f172a; text-align: left; padding: 3px 4px; font-size: 7.1pt; border-bottom: 1px solid #94a3b8; }
+        .lista td { padding: 2px 4px; border-bottom: 0.5px solid #e2e8f0; vertical-align: top; }
+        .lista tr { page-break-inside: avoid; }
+        .centro { text-align: center; }
         .gris { color: #64748b; }
-        .codigo { font-size: 13pt; font-weight: bold; letter-spacing: 1px; }
-        .instrumento { page-break-inside: avoid; margin-bottom: 8px; }
-        .fotos img { width: 30%; margin: 4px 1.5% 0 0; border: 0.5px solid #cbd5e1; }
-        .firmas td { width: 50%; padding: 40px 20px 0; text-align: center; }
-        .firmas .linea { border-top: 0.7px solid #1e293b; padding-top: 3px; }
-        footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 7pt; color: #64748b; text-align: center; }
+        .pequeno { font-size: 6.8pt; }
+        .bien { color: #15803d; }
+        .novedad { color: #b91c1c; font-weight: bold; }
+        .instrumento { page-break-inside: avoid; }
+        .fotos td { width: 25%; padding: 4px 4px 0 0; vertical-align: top; text-align: center; font-size: 6.4pt; color: #64748b; }
+        .fotos img { width: 100%; border: 0.5px solid #94a3b8; }
+        .declaraciones { margin: 4px 0 0; padding-left: 12px; font-size: 7.1pt; color: #334155; }
+        .declaraciones li { margin-bottom: 1px; }
+        .firmas { margin-top: 8px; page-break-inside: avoid; }
+        .firmas > tbody > tr > td, .firmas > tr > td { width: 50%; vertical-align: top; padding: 0; }
+        .firma { border: 0.5px solid #94a3b8; margin: 0 4px; }
+        .firma .cabeza { background: #f1f5f9; font-weight: bold; font-size: 7.4pt; padding: 2px 5px; border-bottom: 0.5px solid #94a3b8; }
+        .firma .espacio { height: 42px; }
+        .firma .linea { border-top: 0.7px solid #1e293b; margin: 0 10px; }
+        .firma .campo td { padding: 1px 5px; font-size: 7.2pt; }
+        .firma .campo .rotulo { width: 28%; color: #64748b; }
+        .anulada { position: fixed; top: 92mm; left: 8mm; width: 170mm; text-align: center; font-size: 64pt; font-weight: bold; color: #dc2626; opacity: .1; transform: rotate(-30deg); letter-spacing: 8px; }
+        .aviso { color: #b91c1c; font-weight: bold; text-align: center; font-size: 8.6pt; margin: 6px 0 0; border: 1px solid #b91c1c; background: #fef2f2; padding: 3px; }
+        footer { position: fixed; bottom: -10mm; left: 0; right: 0; font-size: 6.6pt; color: #64748b; border-top: 0.5px solid #cbd5e1; padding-top: 2px; }
     </style>
 </head>
 <body>
-    <footer>Acta de recepción {{ $orden->codigo }} · generada el {{ now()->format('d/m/Y H:i') }} · Seguimiento: {{ \App\Services\EnlacesCortos\EnlacesCortos::seguimiento($orden->codigo) }}</footer>
+    @php
+        $conDetalle = fn ($item) => ! empty($item->checklist) || filled($item->observaciones_recepcion) || $fotos[$item->getKey()]->isNotEmpty();
+        $marcas = [ResultadoInspeccion::Bien->value => '✓', ResultadoInspeccion::ConNovedad->value => '✗', ResultadoInspeccion::NoAplica->value => '—'];
+    @endphp
+
+    <footer>
+        <table>
+            <tr>
+                <td style="width: 30%">{{ $formato['codigo_formato'] }} · versión {{ $formato['version'] }}</td>
+                <td style="text-align: center">Acta de recepción N.º {{ $orden->codigo }}</td>
+                <td style="width: 22%"></td>
+            </tr>
+        </table>
+    </footer>
+
+    @if ($orden->estaAnulada())
+        <div class="anulada">ANULADA</div>
+    @endif
 
     <table class="encabezado">
         <tr>
             <td style="width: 26%">@if ($logoMetrolab)<img src="{{ $logoMetrolab }}" style="height: 46px">@endif</td>
             <td style="width: 48%; text-align: center">
-                <h1>Acta de recepción de instrumentos</h1>
-                <div class="codigo">{{ $orden->codigo }}</div>
+                <div class="titulo">ACTA DE RECEPCIÓN DE ÍTEMS</div>
+                <div class="numero">N.º {{ $orden->codigo }}</div>
             </td>
             <td style="width: 26%; text-align: right">@if ($logoProtexa)<img src="{{ $logoProtexa }}" style="height: 22px">@endif</td>
         </tr>
     </table>
+    <div class="laboratorio">
+        <strong>{{ $laboratorio['nombre'] }}</strong> · {{ $laboratorio['direccion'] }}
+        @if ($laboratorio['telefono']) · Tel. {{ $laboratorio['telefono'] }} @endif
+        @if ($laboratorio['correo']) · {{ $laboratorio['correo'] }} @endif
+    </div>
+
+    <table class="control" style="margin-top: 4px">
+        <tr>
+            <td><span class="rotulo">Código del formato</span>{{ $formato['codigo_formato'] }}</td>
+            <td><span class="rotulo">Versión</span>{{ $formato['version'] }}</td>
+            <td><span class="rotulo">Fecha de recepción</span>{{ $orden->recibido_at->format('d/m/Y H:i') }}</td>
+            <td><span class="rotulo">Tipo de servicio</span>{{ $orden->en_sitio ? 'En sitio (campo)' : 'En laboratorio' }}</td>
+            <td><span class="rotulo">Ítems recibidos</span>{{ $orden->items->count() }}</td>
+        </tr>
+    </table>
 
     @if ($orden->estaAnulada())
-        <p class="novedad" style="text-align: center; font-size: 11pt">ORDEN ANULADA: {{ $orden->motivo_anulacion }}</p>
+        <p class="aviso">ORDEN ANULADA — {{ $orden->motivo_anulacion }}</p>
     @endif
 
-    <h2>Datos de la entrega</h2>
+    <h2>1. Cliente y entrega</h2>
     <table class="datos">
         <tr>
             <td class="etiqueta">Cliente</td>
-            <td>{{ $orden->cliente->nombre }} @if ($orden->cliente->documentoFormateado()) ({{ $orden->cliente->documentoFormateado() }}) @endif</td>
-            <td class="etiqueta">Fecha y hora</td>
-            <td>{{ $orden->recibido_at->format('d/m/Y H:i') }}</td>
+            <td style="width: 33%">{{ $orden->cliente->nombre }}</td>
+            <td class="etiqueta">Identificación</td>
+            <td>{{ $orden->cliente->documentoFormateado() ?? '—' }}</td>
         </tr>
         <tr>
             <td class="etiqueta">Contacto</td>
-            <td>{{ $orden->contacto?->nombre ?? '—' }} @if ($orden->contacto?->email) · {{ $orden->contacto->email }} @endif</td>
-            <td class="etiqueta">Recibió</td>
-            <td>{{ $orden->recibidoPor?->name ?? '—' }}</td>
-        </tr>
-        <tr>
+            <td>{{ $orden->contacto?->nombre ?? '—' }}@if ($orden->contacto?->email)<br><span class="gris">{{ $orden->contacto->email }}</span>@endif</td>
             <td class="etiqueta">Contrato / campo</td>
-            <td>{{ $orden->contrato ? $orden->contrato->codigo.' · '.$orden->contrato->nombre : '—' }} @if ($orden->campo) / {{ $orden->campo->nombre }} @endif</td>
-            <td class="etiqueta">Entregó</td>
-            <td>{{ $orden->entregado_por ?? '—' }} @if ($orden->documento_entregado_por) (CC {{ $orden->documento_entregado_por }}) @endif</td>
+            <td>{{ $orden->contrato ? $orden->contrato->codigo.' · '.$orden->contrato->nombre : '—' }}@if ($orden->campo)<br><span class="gris">{{ $orden->campo->nombre }}</span>@endif</td>
         </tr>
         <tr>
-            <td class="etiqueta">Servicio</td>
-            <td>{{ $orden->en_sitio ? 'En sitio (campo)' : 'En laboratorio' }}</td>
-            <td class="etiqueta">Instrumentos</td>
-            <td>{{ $orden->items->count() }}</td>
+            <td class="etiqueta">Entregado por</td>
+            <td>{{ $orden->entregado_por ?? '—' }}@if ($orden->documento_entregado_por) · CC {{ $orden->documento_entregado_por }}@endif</td>
+            <td class="etiqueta">Recibido por</td>
+            <td>{{ $orden->recibidoPor?->name ?? '—' }}</td>
         </tr>
         @if ($orden->observaciones)
             <tr><td class="etiqueta">Observaciones</td><td colspan="3">{{ $orden->observaciones }}</td></tr>
         @endif
     </table>
 
-    <h2>Instrumentos recibidos</h2>
-    @foreach ($orden->items as $numero => $item)
-        <div class="instrumento">
-            <table class="datos">
-                <tr>
-                    <td class="etiqueta">{{ $numero + 1 }}. Instrumento</td>
-                    <td colspan="3"><strong>{{ $item->instrumento->descripcion }}</strong> · {{ $item->instrumento->magnitud->nombre }}</td>
-                </tr>
-                <tr>
-                    <td class="etiqueta">Marca / modelo</td>
-                    <td>{{ trim($item->instrumento->marca.' '.$item->instrumento->modelo) ?: '—' }}</td>
-                    <td class="etiqueta">Serie / TAG</td>
-                    <td>{{ $item->instrumento->numero_serie ?? '—' }} / {{ $item->instrumento->tag ?? '—' }}</td>
-                </tr>
-                <tr>
-                    <td class="etiqueta">Rango / resolución</td>
-                    <td>{{ $item->instrumento->rango ?? '—' }} / {{ $item->instrumento->resolucion ?? '—' }}</td>
-                    <td class="etiqueta">Accesorios</td>
-                    <td>{{ $item->accesorios ?? 'Ninguno' }}</td>
-                </tr>
-            </table>
+    <h2>2. Ítems recibidos</h2>
+    <table class="lista">
+        <tr>
+            <th style="width: 4%" class="centro">#</th>
+            <th style="width: 24%">Instrumento / magnitud</th>
+            <th style="width: 17%">Marca / modelo</th>
+            <th style="width: 14%">N.º de serie</th>
+            <th style="width: 10%">TAG</th>
+            <th style="width: 15%">Intervalo / resolución</th>
+            <th>Accesorios</th>
+        </tr>
+        @foreach ($orden->items as $numero => $item)
+            <tr>
+                <td class="centro">{{ $numero + 1 }}</td>
+                <td><strong>{{ $item->instrumento->descripcion }}</strong><br><span class="gris pequeno">{{ $item->instrumento->magnitud->nombre }}</span></td>
+                <td>{{ trim($item->instrumento->marca.' '.$item->instrumento->modelo) ?: '—' }}</td>
+                <td>{{ $item->instrumento->numero_serie ?? '—' }}</td>
+                <td>{{ $item->instrumento->tag ?? '—' }}</td>
+                <td>{{ $item->instrumento->rango ?? '—' }} / {{ $item->instrumento->resolucion ?? '—' }}</td>
+                <td>{{ $item->accesorios ?: 'Ninguno' }}</td>
+            </tr>
+        @endforeach
+    </table>
 
-            @if (! empty($item->checklist))
-                <table class="lista" style="margin-top: 4px">
-                    <tr><th style="width: 40%">Inspección visual</th><th style="width: 18%">Resultado</th><th>Nota</th></tr>
-                    @foreach ($item->checklist as $linea)
-                        <tr>
-                            <td>{{ $linea['punto'] }}</td>
-                            <td class="{{ $linea['resultado'] === 'novedad' ? 'novedad' : ($linea['resultado'] === 'bien' ? 'bien' : 'gris') }}">
-                                {{ \App\Enums\ResultadoInspeccion::from($linea['resultado'])->getLabel() }}
-                            </td>
-                            <td>{{ $linea['nota'] ?? '' }}</td>
-                        </tr>
-                    @endforeach
-                </table>
-            @endif
+    @if ($orden->items->contains($conDetalle))
+        <h2>3. Inspección visual de recepción</h2>
+        @foreach ($orden->items as $numero => $item)
+            @continue(! $conDetalle($item))
+            <div class="instrumento">
+                <h3>Ítem {{ $numero + 1 }} · {{ $item->instrumento->descripcion }}@if ($item->instrumento->tag) · TAG {{ $item->instrumento->tag }}@endif</h3>
 
-            @if ($item->observaciones_recepcion)
-                <p style="margin: 4px 0"><strong>Novedades:</strong> {{ $item->observaciones_recepcion }}</p>
-            @endif
+                @if (! empty($item->checklist))
+                    <table class="lista">
+                        <tr><th style="width: 42%">Punto de inspección</th><th style="width: 16%">Resultado</th><th>Observación</th></tr>
+                        @foreach ($item->checklist as $linea)
+                            <tr>
+                                <td>{{ $linea['punto'] }}</td>
+                                <td class="{{ $linea['resultado'] === 'novedad' ? 'novedad' : ($linea['resultado'] === 'bien' ? 'bien' : 'gris') }}">
+                                    {{ $marcas[$linea['resultado']] ?? '' }} {{ ResultadoInspeccion::from($linea['resultado'])->getLabel() }}
+                                </td>
+                                <td>{{ $linea['nota'] ?? '' }}</td>
+                            </tr>
+                        @endforeach
+                    </table>
+                @endif
 
-            @if ($fotos[$item->getKey()]->isNotEmpty())
-                <div class="fotos">
-                    @foreach ($fotos[$item->getKey()] as $foto)<img src="{{ $foto }}">@endforeach
-                </div>
-            @endif
-        </div>
-    @endforeach
+                @if ($item->observaciones_recepcion)
+                    <p style="margin: 3px 0 0"><strong>Novedades al recibirlo:</strong> {{ $item->observaciones_recepcion }}</p>
+                @endif
+
+                @if ($fotos[$item->getKey()]->isNotEmpty())
+                    <table class="fotos">
+                        @foreach ($fotos[$item->getKey()]->chunk(4) as $fila)
+                            <tr>
+                                @foreach ($fila as $indice => $foto)
+                                    <td><img src="{{ $foto }}"><br>Foto {{ $indice + 1 }}</td>
+                                @endforeach
+                                @for ($vacia = $fila->count(); $vacia < 4; $vacia++)<td></td>@endfor
+                            </tr>
+                        @endforeach
+                    </table>
+                @endif
+            </div>
+        @endforeach
+    @endif
+
+    <h2>{{ $orden->items->contains($conDetalle) ? '4' : '3' }}. Declaraciones</h2>
+    <ul class="declaraciones">
+        <li>El laboratorio recibe los ítems descritos en el estado registrado en esta acta. La inspección es visual y no constituye una evaluación metrológica.</li>
+        <li>Cada ítem se identifica con el número de esta orden y su número de ítem durante toda su permanencia en el laboratorio.</li>
+        <li>Si un ítem presenta novedades que impidan o condicionen la calibración, el laboratorio consultará al cliente antes de continuar.</li>
+        <li>La información y los resultados del cliente se tratan como confidenciales.</li>
+        <li>El estado del servicio puede consultarse en {{ $seguimiento }}.</li>
+    </ul>
 
     <table class="firmas">
         <tr>
-            <td><div class="linea">Entrega: {{ $orden->entregado_por ?? '' }}</div></td>
-            <td><div class="linea">Recibe: {{ $orden->recibidoPor?->name ?? '' }}</div></td>
+            <td>
+                <div class="firma">
+                    <div class="cabeza">Entrega (cliente)</div>
+                    <div class="espacio"></div>
+                    <div class="linea"></div>
+                    <table class="campo">
+                        <tr><td class="rotulo">Nombre</td><td>{{ $orden->entregado_por ?? '' }}</td></tr>
+                        <tr><td class="rotulo">Documento</td><td>{{ $orden->documento_entregado_por ? 'CC '.$orden->documento_entregado_por : '' }}</td></tr>
+                        <tr><td class="rotulo">Fecha</td><td>{{ $orden->recibido_at->format('d/m/Y') }}</td></tr>
+                    </table>
+                </div>
+            </td>
+            <td>
+                <div class="firma">
+                    <div class="cabeza">Recibe (laboratorio)</div>
+                    <div class="espacio"></div>
+                    <div class="linea"></div>
+                    <table class="campo">
+                        <tr><td class="rotulo">Nombre</td><td>{{ $orden->recibidoPor?->name ?? '' }}</td></tr>
+                        <tr><td class="rotulo">Cargo</td><td>Recepción de ítems</td></tr>
+                        <tr><td class="rotulo">Fecha</td><td>{{ $orden->recibido_at->format('d/m/Y') }}</td></tr>
+                    </table>
+                </div>
+            </td>
         </tr>
     </table>
 </body>
