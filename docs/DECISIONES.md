@@ -394,14 +394,19 @@ tomó lo que encaja con lo construido.
 - [x] Plantilla del certificado: resuelta en la fase 4.
 - [ ] Número de acreditación ONAC (`LAB_ONAC_NUMERO`), símbolo autorizado y
       qué magnitudes están acreditadas.
-- [ ] Datos del laboratorio para el certificado (`LAB_*`) y código del formato
-      en el sistema de gestión.
+- [ ] Datos del laboratorio para el certificado (`LAB_*`) y códigos de formato
+      del sistema de gestión: certificado (`LAB_CERT_FORMATO`, hoy FT-MET-010)
+      y acta (`LAB_ACTA_FORMATO`, hoy FT-MET-005), con sus versiones.
+- [ ] Revisar con calidad las declaraciones del acta de recepción.
 - [ ] Confirmar si basta la firma electrónica o se requiere firma digital
       certificada (consultar con calidad o con el organismo acreditador).
 - [ ] Dominio No-IP `*.sytes.net` para `APP_URL` y `LAB_URL_CORTA` (la URL
       corta ya es propia), con certificado TLS.
 - [ ] Validar con diseño el logotipo redibujado (o entregar el arte final con
       los mismos nombres en `public/images/metrolab/`). Si cambia, volver a
-      exportar `metrolab-logo.png` para el certificado.
+      exportar `metrolab-logo.png` (certificado y acta) y
+      `metrolab-logo-mono.png` (etiquetas).
+- [ ] Imprimir etiquetas de prueba en la impresora real (QR legible, texto
+      nítido) y confirmar los tamaños `LAB_ETIQUETA_*`.
 - [ ] Credenciales de Azure (inicio de sesión) y de Microsoft Graph (correo).
 - [ ] Dominio de correo exacto de Confipetrol para `AZURE_DOMINIO_PERMITIDO`.
