@@ -48,7 +48,9 @@ it('estampa la firma de quien aprueba si la subió', function () {
     $conFirma = app(Certificados::class)->anular($sinFirma, $director->refresh(), 'Faltaba la firma', Certificados::EMITIR_DE_NUEVO);
 
     $disco = Storage::disk('local');
-    expect(strlen($disco->get($conFirma->archivo)))->toBeGreaterThan(strlen($disco->get($sinFirma->archivo)));
+    $imagenes = fn (Certificado $certificado): int => substr_count((string) $disco->get($certificado->archivo), '/Subtype /Image');
+
+    expect($imagenes($conFirma))->toBe($imagenes($sinFirma) + 1);
 });
 
 it('detecta si el archivo guardado fue alterado', function () {
