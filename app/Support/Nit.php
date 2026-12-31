@@ -40,6 +40,21 @@ class Nit
         return $residuo > 1 ? 11 - $residuo : $residuo;
     }
 
+    /**
+     * NIT para imprimir en los documentos: «900179369-6» → «900.179.369-6».
+     * Si no se puede leer como NIT se deja tal cual; vacío, null.
+     */
+    public static function paraMostrar(?string $texto): ?string
+    {
+        if (blank($texto)) {
+            return null;
+        }
+
+        $leido = self::leer($texto);
+
+        return $leido === null ? trim($texto) : self::formatear(...$leido);
+    }
+
     /** «900123456» → «900.123.456-8». */
     public static function formatear(string $numero, ?int $digito = null): string
     {

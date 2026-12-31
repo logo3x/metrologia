@@ -5,6 +5,7 @@ namespace App\Services\Ordenes;
 use App\Actions\Ordenes\GuardarRecepcion;
 use App\Models\OrdenTrabajo;
 use App\Services\EnlacesCortos\EnlacesCortos;
+use App\Support\Nit;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -43,6 +44,7 @@ class ActaDeRecepcion
             'logoProtexa' => $this->archivoComoDatos(public_path('images/logo-protexa.png')),
             'laboratorio' => [
                 'nombre' => (string) config('laboratorio.nombre'),
+                'nit' => Nit::paraMostrar(config('laboratorio.nit')),
                 'direccion' => (string) config('laboratorio.direccion'),
                 'telefono' => config('laboratorio.telefono'),
                 'correo' => config('laboratorio.correo'),

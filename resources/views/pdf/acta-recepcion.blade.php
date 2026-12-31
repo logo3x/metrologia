@@ -80,7 +80,9 @@
         </tr>
     </table>
     <div class="laboratorio">
-        <strong>{{ $laboratorio['nombre'] }}</strong> · {{ $laboratorio['direccion'] }}
+        <strong>{{ $laboratorio['nombre'] }}</strong>
+        @if ($laboratorio['nit']) · NIT {{ $laboratorio['nit'] }} @endif
+        · {{ $laboratorio['direccion'] }}
         @if ($laboratorio['telefono']) · Tel. {{ $laboratorio['telefono'] }} @endif
         @if ($laboratorio['correo']) · {{ $laboratorio['correo'] }} @endif
     </div>

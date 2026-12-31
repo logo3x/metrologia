@@ -83,7 +83,7 @@ laboratorio.
 | `MAIL_MAILER` y `MAIL_GRAPH_*` | `graph`, más el inquilino, el cliente, el secreto y el buzón de Entra ID |
 | `AZURE_*` y `AZURE_DOMINIO_PERMITIDO` | Inicio de sesión con Microsoft 365 del personal |
 | `LAB_URL_CORTA` | Dominio corto que se imprime en etiquetas y actas, sin `https://` (si se deja vacío, se usa el de `APP_URL`) |
-| `LAB_NOMBRE`, `LAB_DIRECCION`, `LAB_TELEFONO`, `LAB_CORREO` | Datos del laboratorio que salen en el certificado |
+| `LAB_NOMBRE`, `LAB_NIT`, `LAB_DIRECCION`, `LAB_TELEFONO`, `LAB_CORREO` | Datos del laboratorio que salen en el encabezado del certificado y del acta (NIT por defecto 900.179.369-6) |
 | `LAB_ONAC_NUMERO` | Número de acreditación ONAC. Vacío: los certificados salen sin sello ni declaración de acreditación |
 | `LAB_ONAC_VENCIMIENTO` | Fecha de vencimiento de la acreditación (AAAA-MM-DD, hoy 2031-12-28). Después de esa fecha los certificados dejan de declararla; el sistema avisa antes. Actualízala al renovar |
 | `LAB_ONAC_OTORGAMIENTO` | Fecha del otorgamiento inicial (2018-12-18), como referencia |

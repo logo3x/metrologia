@@ -9,6 +9,7 @@ return [
     */
 
     'nombre' => env('LAB_NOMBRE', 'Laboratorio de Metrología Protexa · Confipetrol'),
+    'nit' => env('LAB_NIT', '900.179.369-6'),
     'direccion' => env('LAB_DIRECCION', 'Barrancabermeja, Santander, Colombia'),
     'telefono' => env('LAB_TELEFONO'),
     'correo' => env('LAB_CORREO'),

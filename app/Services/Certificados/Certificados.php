@@ -15,6 +15,7 @@ use App\Services\EnlacesCortos\EnlacesCortos;
 use App\Services\Ordenes\Consecutivos;
 use App\Services\Ordenes\FlujoDeEstados;
 use App\Support\Acreditacion;
+use App\Support\Nit;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -227,6 +228,7 @@ class Certificados
             'logoProtexa' => self::archivoComoDatos(public_path('images/logo-protexa.png')),
             'laboratorio' => [
                 'nombre' => (string) config('laboratorio.nombre'),
+                'nit' => Nit::paraMostrar(config('laboratorio.nit')),
                 'direccion' => (string) config('laboratorio.direccion'),
                 'telefono' => config('laboratorio.telefono'),
                 'correo' => config('laboratorio.correo'),

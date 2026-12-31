@@ -25,3 +25,14 @@ it('lee el NIT con o sin puntos y dígito', function (string $texto, ?array $esp
 it('formatea el NIT con puntos y dígito', function () {
     expect(Nit::formatear('899999068'))->toBe('899.999.068-1');
 });
+
+it('prepara el NIT del laboratorio para imprimirlo en los documentos', function (?string $configurado, ?string $impreso) {
+    expect(Nit::paraMostrar($configurado))->toBe($impreso);
+})->with([
+    ['900179369-6', '900.179.369-6'],
+    ['900.179.369-6', '900.179.369-6'],
+    ['900179369', '900.179.369-6'],
+    ['NIT en trámite', 'NIT en trámite'],
+    ['', null],
+    [null, null],
+]);
