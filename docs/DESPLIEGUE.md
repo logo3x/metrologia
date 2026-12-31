@@ -85,6 +85,8 @@ laboratorio.
 | `LAB_URL_CORTA` | Dominio corto que se imprime en etiquetas y actas, sin `https://` (si se deja vacío, se usa el de `APP_URL`) |
 | `LAB_NOMBRE`, `LAB_DIRECCION`, `LAB_TELEFONO`, `LAB_CORREO` | Datos del laboratorio que salen en el certificado |
 | `LAB_ONAC_NUMERO` | Número de acreditación ONAC. Vacío: los certificados salen sin sello ni declaración de acreditación |
+| `LAB_ONAC_VENCIMIENTO` | Fecha de vencimiento de la acreditación (AAAA-MM-DD, hoy 2031-12-28). Después de esa fecha los certificados dejan de declararla; el sistema avisa antes. Actualízala al renovar |
+| `LAB_ONAC_OTORGAMIENTO` | Fecha del otorgamiento inicial (2018-12-18), como referencia |
 | `LAB_CERT_FORMATO` / `LAB_CERT_VERSION` | Código y versión del formato del certificado en el sistema de gestión |
 | `LAB_ACTA_FORMATO` / `LAB_ACTA_VERSION` | Código y versión del formato del acta de recepción |
 | `LAB_ETIQUETA_*_ANCHO` / `_ALTO` | Medidas en mm de las etiquetas pequeña, mediana y grande, si el rollo no es de 40×20, 50×25 o 70×40 |

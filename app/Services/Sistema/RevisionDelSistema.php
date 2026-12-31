@@ -3,6 +3,7 @@
 namespace App\Services\Sistema;
 
 use App\Services\Backup\Copias;
+use App\Support\Acreditacion;
 use App\Support\Correo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Number;
@@ -43,6 +44,7 @@ class RevisionDelSistema
             ...$this->cola(),
             $this->correo(),
             $this->ultimaCopia(),
+            $this->acreditacion(),
         ];
     }
 
@@ -231,6 +233,34 @@ class RevisionDelSistema
         return $ultima->date()->lt(now()->subDays(2))
             ? $this->resultado('Copia de seguridad', self::FALLA, $detalle.': ya tiene más de 2 días.')
             : $this->resultado('Copia de seguridad', self::BIEN, $detalle);
+    }
+
+    private function acreditacion(): array
+    {
+        $nombre = 'Acreditación ONAC';
+
+        if (Acreditacion::numero() === null) {
+            return $this->resultado($nombre, self::AVISO, 'Sin LAB_ONAC_NUMERO: los certificados no declaran la acreditación.');
+        }
+
+        if (Acreditacion::vencimientoInvalido()) {
+            return $this->resultado($nombre, self::FALLA, 'LAB_ONAC_VENCIMIENTO no tiene el formato AAAA-MM-DD: los certificados no declaran la acreditación.');
+        }
+
+        $vencimiento = Acreditacion::vencimiento();
+
+        if ($vencimiento === null) {
+            return $this->resultado($nombre, self::AVISO, Acreditacion::numero().': falta LAB_ONAC_VENCIMIENTO para vigilar el vencimiento.');
+        }
+
+        $dias = (int) Acreditacion::diasParaVencer();
+        $detalle = Acreditacion::numero().' vence el '.$vencimiento->format('d/m/Y');
+
+        return match (true) {
+            $dias < 0 => $this->resultado($nombre, self::FALLA, Acreditacion::numero().' venció el '.$vencimiento->format('d/m/Y').': los certificados ya no la declaran. Actualice LAB_ONAC_VENCIMIENTO tras la renovación.'),
+            $dias <= 180 => $this->resultado($nombre, self::AVISO, "{$detalle} (en {$dias} días): gestione la renovación."),
+            default => $this->resultado($nombre, self::BIEN, $detalle),
+        };
     }
 
     /** @return array{nombre: string, estado: string, detalle: string} */

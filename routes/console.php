@@ -51,6 +51,12 @@ Schedule::command('patrones:avisar')
     ->dailyAt('06:30')
     ->description('Avisar patrones por vencer');
 
+// Acreditación ONAC por vencer (180, 90, 60, 30, 15, 7 y 1 día antes y el
+// día que vence; vencida, cada lunes): aviso a administración.
+Schedule::command('acreditacion:avisar')
+    ->dailyAt('06:45')
+    ->description('Avisar vencimiento de la acreditación ONAC');
+
 // Calibración de los equipos de los clientes por vencer (30 y 15 días antes
 // y el día que vence): correo al cliente y aviso en el panel a recepción y
 // administración. Antes de la jornada, para que el correo llegue temprano.

@@ -246,6 +246,16 @@ roles (RF-09).
   - declaración con la regla de decisión, firmas y QR, en una sola página.
 - Sello y declaración ONAC solo si hay número (`LAB_ONAC_NUMERO`) y la
   magnitud está acreditada; si no, dice que no está en el alcance.
+- Vencimiento de la acreditación (`LAB_ONAC_VENCIMIENTO`, renovada el
+  2026-12-29 hasta el 2031-12-28):
+  - un certificado emitido después de esa fecha no menciona a ONAC: ni
+    número ni símbolo, aunque estén configurados. Los ya emitidos no cambian,
+    porque el PDF queda guardado;
+  - `acreditacion:avisar` avisa por campana y correo a superadmin,
+    administración y dirección técnica 180, 90, 60, 30, 15, 7 y 1 día antes
+    y el día que vence; vencida, cada lunes;
+  - `sistema:revisar` da aviso desde 6 meses antes y falla si ya venció o si
+    la fecha está mal escrita.
 - URL corta propia, sin servicios externos:
   - `/s/{código OT}` para el seguimiento;
   - `/v` y `/v/{código}` para la verificación;
@@ -393,7 +403,8 @@ tomó lo que encaja con lo construido.
       confirme las magnitudes, procedimientos y EMP reales.
 - [x] Plantilla del certificado: resuelta en la fase 4.
 - [ ] Número de acreditación ONAC (`LAB_ONAC_NUMERO`), símbolo autorizado y
-      qué magnitudes están acreditadas.
+      qué magnitudes están acreditadas (anexo de alcance de ONAC). Las fechas
+      ya se conocen: otorgamiento 2018-12-18, vencimiento 2031-12-28.
 - [ ] Datos del laboratorio para el certificado (`LAB_*`) y códigos de formato
       del sistema de gestión: certificado (`LAB_CERT_FORMATO`, hoy FT-MET-010)
       y acta (`LAB_ACTA_FORMATO`, hoy FT-MET-005), con sus versiones.

@@ -23,11 +23,18 @@ return [
     | el laboratorio pone el archivo autorizado por ONAC en
     | public/images/simbolo-onac.png (no se incluye: su uso lo regula ONAC).
     |
+    | Con la fecha de vencimiento (AAAA-MM-DD), un certificado emitido después
+    | de esa fecha ya no declara la acreditación, y el sistema avisa a
+    | administración los días de `avisar_dias` antes de que venza.
+    |
     */
 
     'acreditacion' => [
         'numero' => env('LAB_ONAC_NUMERO'),
         'norma' => env('LAB_ONAC_NORMA', 'ISO/IEC 17025:2017'),
+        'otorgamiento' => env('LAB_ONAC_OTORGAMIENTO'),
+        'vencimiento' => env('LAB_ONAC_VENCIMIENTO'),
+        'avisar_dias' => [180, 90, 60, 30, 15, 7, 1],
     ],
 
     /*

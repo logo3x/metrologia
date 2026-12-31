@@ -14,7 +14,9 @@ use App\Models\User;
 use App\Services\EnlacesCortos\EnlacesCortos;
 use App\Services\Ordenes\Consecutivos;
 use App\Services\Ordenes\FlujoDeEstados;
+use App\Support\Acreditacion;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -229,7 +231,7 @@ class Certificados
                 'telefono' => config('laboratorio.telefono'),
                 'correo' => config('laboratorio.correo'),
             ],
-            'acreditacion' => self::acreditacion($calibracion->item->instrumento->magnitud),
+            'acreditacion' => self::acreditacion($calibracion->item->instrumento->magnitud, $certificado->emitido_at),
             'formato' => config('laboratorio.certificado'),
         ])->setPaper('letter')->setOption('isFontSubsettingEnabled', true);
 
@@ -243,19 +245,21 @@ class Certificados
 
     /**
      * Qué declara el certificado sobre la acreditación ONAC: solo si el
-     * laboratorio tiene número y la magnitud está en el alcance.
+     * laboratorio tiene número, la acreditación está vigente en la fecha de
+     * emisión y la magnitud está en el alcance. Vencida, el certificado no
+     * menciona a ONAC.
      *
      * @return array{acreditado: bool, numero: ?string, norma: string, simbolo: ?string}
      */
-    public static function acreditacion(?Magnitud $magnitud): array
+    public static function acreditacion(?Magnitud $magnitud, ?CarbonInterface $emision = null): array
     {
-        $numero = filled(config('laboratorio.acreditacion.numero')) ? (string) config('laboratorio.acreditacion.numero') : null;
+        $numero = Acreditacion::vigente($emision) ? Acreditacion::numero() : null;
         $acreditado = $numero !== null && (bool) $magnitud?->acreditada;
 
         return [
             'acreditado' => $acreditado,
             'numero' => $numero,
-            'norma' => (string) config('laboratorio.acreditacion.norma', 'ISO/IEC 17025:2017'),
+            'norma' => Acreditacion::norma(),
             'simbolo' => $acreditado ? self::archivoComoDatos(public_path('images/simbolo-onac.png')) : null,
         ];
     }
